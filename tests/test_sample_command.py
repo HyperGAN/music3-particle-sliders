@@ -36,3 +36,20 @@ def test_mp3_hand_off_runs_native_stages_with_the_same_state(tmp_path, monkeypat
     assert result == {"output":str(path),"nsfw_level":"safe"}
     assert subprocess.check_output(["ffprobe","-loglevel","error","-show_entries","stream=codec_name",
                                     "-of","csv=p=0",str(path)], text=True).strip() == "mp3"
+
+
+def test_raw_worker_selects_original_deterministic_profile_in_isolation(tmp_path):
+    import os
+    import sys
+    import zipfile
+    raw = tmp_path / "raw.pt"
+    with zipfile.ZipFile(raw, "w") as archive:
+        archive.writestr("data.pkl", b"")
+    code = """import sys
+from music3.sample import _configure_raw_worker
+from music3.native_assets import PROFILE, numerical_profile
+_configure_raw_worker(sys.argv[1])
+assert numerical_profile({'native_numerical_profile': PROFILE})['profile'] == PROFILE
+"""
+    subprocess.run([sys.executable, "-c", code, str(raw)], check=True,
+                   env=dict(os.environ, CUDA_VISIBLE_DEVICES=""))

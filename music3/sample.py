@@ -202,6 +202,34 @@ def render(request):
     return {"output": str(output), "nsfw_level": "safe"}
 
 
+def _configure_raw_worker(artifact):
+    """Select the original RAW numerical profile inside this single-job process."""
+    from particle_slider_merging.union import is_union, read_manifest
+    if not artifact:
+        return
+    raw = zipfile.is_zipfile(artifact)
+    if not raw and is_union(artifact):
+        raw = read_manifest(artifact, model=MODEL)["cohort"].get("backend") == "music3"
+    if not raw:
+        return
+    if torch.cuda.is_initialized():
+        raise RuntimeError("Set the Music3 RAW profile before initializing CUDA")
+    os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
+    torch.use_deterministic_algorithms(True, warn_only=False)
+    torch.set_float32_matmul_precision("highest")
+    torch.backends.cudnn.benchmark = False
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.allow_tf32 = False
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cuda.matmul.allow_fp16_reduced_precision_reduction = False
+    torch.backends.cuda.matmul.allow_bf16_reduced_precision_reduction = False
+    torch.backends.cuda.enable_flash_sdp(False)
+    torch.backends.cuda.enable_mem_efficient_sdp(False)
+    torch.backends.cuda.enable_cudnn_sdp(False)
+    torch.backends.cuda.enable_math_sdp(True)
+    torch.backends.cuda.allow_fp16_bf16_reduction_math_sdp(False)
+
+
 def main():
     request = json.load(sys.stdin)
     # Native component loaders can log to fd 1 even when Python stdout is redirected.
@@ -213,6 +241,7 @@ def main():
             if sys.argv[1:] == ["--check"]:
                 result = check(request)
             elif not sys.argv[1:]:
+                _configure_raw_worker(request.get("adapter"))
                 result = render(request)
             else:
                 raise ValueError("Usage: music3-sample [--check]")

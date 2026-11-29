@@ -43,6 +43,37 @@ retrained or migrated by the current dependency upgrade.
 [Earlier CLI and reproduction instructions](https://github.com/HyperGAN/music3-particle-sliders/blob/f23889b4fafd6a63efaff2ceeb7fc4c312f9f5d6/README.md#historical-core060-cli-contract)
 require the original product source and dependency environment.
 
+## Merge a Music3 rack
+
+Install the `merge` extra in the same environment as the source adapters.
+The core task accepts native inference-v2 RAW packets or native routed Music3
+safetensors from one compatible export cohort. Each source retains its own
+particle cloud and learned routing. The single-file exact union stores the
+signed rack settings and exposes one global strength.
+
+```sh
+particle-slider-merge --model minimax-music3 \
+  --slider crisp.pt 1.0 --slider soft.pt -0.25 --out piano-blend.safetensors
+```
+
+The current core CLI also exposes this task as `particle-slider merge`.
+Open the result with `particle_slider_merging.task.open_merged_inference`
+using `operation="response"` and the source cohort's usual local model options.
+Call `session.response(ids=[...], strength=0.5)` on the open session. For a
+union of native Music3 safetensors, a semantic generator can also attach the
+result directly to its loaded LM with `music3.merge.attach(lm, path,
+model_identity=identity)` and use the yielded slider's `scaled` context.
+Numerical response tests cover signed contributions, scale zero, and teardown.
+The Studio command `music3-sample` reads a JSON job on stdin. It runs the
+original local Music3 semantic generator, flow-matching transformer, and vocoder
+in sequence. It writes one MP3 and prints its output path and catalog rating.
+Install `.[merge,native-source]`, make FFmpeg available, and supply the local
+model directory and CUDA device through the worker configuration. Use
+`music3-sample --check` with the model ID and options to probe local model
+shards, CUDA device visibility, and MP3 encoder availability. RAW-v2 inputs
+also require their original runtime, numerical profile, and model manifest.
+
+
 ## Scheduled native semantic strength
 
 With the original semantic pipeline and its attached RAW slider, call

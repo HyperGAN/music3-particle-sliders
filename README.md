@@ -1,6 +1,6 @@
 # Music 3 particle sliders
 
-**Calculated memory:** Native BF16 LM response training: **32 GiB GPU / 32 GiB host** for batch 2,256 tokens; hidden-response inference **22 GiB GPU**. Finished audio is a separate, unqualified path. [Full memory ledger and limits](MEMORY.md). These are planning estimates, not measured peaks.
+**Calculated memory:** Native BF16 LM response training: **32 GiB GPU / 32 GiB host** for batch 2,256 tokens; hidden-response inference **22 GiB GPU**. Studio uses the separate `music3-sample` command for finished audio. [Full memory ledger and limits](MEMORY.md). These are planning estimates, not measured peaks.
 
 The current root package uses shared **core0.15.2 / ParticleGAN0.11.1**
 at immutable source `ec1161f5d74481be3540cb0dfa63d0e8f8b54e90` (Python 3.11+).
@@ -72,6 +72,11 @@ model directory and CUDA device through the worker configuration. Use
 `music3-sample --check` with the model ID and options to probe local model
 shards, CUDA device visibility, and MP3 encoder availability. RAW-v2 inputs
 also require their original runtime, numerical profile, and model manifest.
+A Pop verification used two independently trained native routed safetensors,
+Metal at +0.7 and Female at −0.4. The core CLI and API emitted byte-identical
+69,545,736-byte unions. With seed 1709 the worker rendered base and merged
+three-second clips at 44.1 kHz stereo. Their decoded waveform difference had
+RMS 0.1401. This comparison verifies playback and a changed waveform.
 
 
 ## Scheduled native semantic strength

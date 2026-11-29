@@ -16,6 +16,8 @@ python -m pip install --no-deps ./scoped
 
 The application supplies `config`, already completed original `PreparedAudioResponse` rows, their `teacher_origins`, a pristine original Qwen3 `component_factory`, and an `authenticate_and_admit` callback. The callback must authenticate the completed tensors against their whole-output/Source/base/token-packing origins and admit the requested operation. The library validates and binds these records; a file hash or model name alone does not authenticate how tensors were produced.
 
+Cache metadata and every teacher origin must record `synthetic-software-only` for `cpu-fixture` or `completed-native` for `native4096`. RAW inference verifies the same declarations before owner admission.
+
 The factory receives a request containing the explicit operation/configuration and must return the original bare model. It must not attach an adapter or collect teachers. A WAV is not a prepared response cache. No teacher collector, tokenizer, acoustic decoder or token sampler is called by this API.
 
 ```python

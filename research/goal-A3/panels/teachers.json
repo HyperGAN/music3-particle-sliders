@@ -1,0 +1,30 @@
+{
+  "piano": [
+    {
+      "neutral": "Solo acoustic piano, gentle note attacks, medium tempo, a quiet wooden room.",
+      "positive": "Solo acoustic piano, crisp note attacks, medium tempo, a quiet wooden room.",
+      "lyrics": "[verse]\nThe morning opens at the door\nA silver line across the floor",
+      "history_ids": []
+    },
+    {
+      "neutral": "Solo piano, soft note onsets, steady rhythm, a close dry recording.",
+      "positive": "Solo piano, sharp note onsets, steady rhythm, a close dry recording.",
+      "lyrics": "[verse]\nA paper boat follows the stream\nThe evening gathers like a dream",
+      "history_ids": []
+    }
+  ],
+  "brightness": [
+    {
+      "neutral": "A sung pop verse with drums and bass, with a muted treble balance.",
+      "positive": "A sung pop verse with drums and bass, with a bright treble balance.",
+      "lyrics": "[verse]\nOne more sail upon the blue",
+      "history_ids": []
+    },
+    {
+      "neutral": "A singer and acoustic guitar in a small room, with a dark high end.",
+      "positive": "A singer and acoustic guitar in a small room, with a bright high end.",
+      "lyrics": "[verse]\nSix black buttons on my coat",
+      "history_ids": []
+    }
+  ]
+}

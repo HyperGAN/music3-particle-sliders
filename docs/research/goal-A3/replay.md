@@ -1,0 +1,37 @@
+# Replaying the A3 music evidence
+
+Use a checkout of Music3 main at `c6b57616186cc4f9d324f264cd6ac79e482d86d6` for the runtime and pins, and this research branch for the scripts. Product develop and main have different release histories. The research files deliberately live outside the shipped package. Install the exact Python 3.12 Music3 native environment documented in main's `NATIVE-CONTINUOUS.md`, plus its separate `./scoped` wheel. Each package must have one genuine owning distribution. Keep the native Diffusers source, the Torch CUDA build and the product's strict numerical flags. The CPU tests in `scoped/tests` expect the installed packages. Run a copy of the tests outside the checkout to keep the source tree out of the installed ownership check.
+
+Set `R` to the absolute path of this branch's `research/goal-A3`, `P` to the pinned main checkout, and `ARCHIVE` to the directory containing the original four-case `result.json` and `root-existing-fourcase-audio-LR-selection-v1.json`. The native files named by those records must remain at their original locations.
+
+```sh
+python "$R/parse_run.py" "$P" --retained "$ARCHIVE"
+python -m pytest -q "$R/test_protocol.py"
+python "$R/check_export.py" "$P" "$FIXTURE_RAW1" "$NEW_EXPORT_DIRECTORY"
+```
+
+The first command reads the published decision, checks the original RAW and audio bytes, and recomputes the rate means from first measurements. It never runs the separator again. `check_export.py` takes the actual one-update CPU RAW from the scoped test. It attempts to load the original packet with the released RAW-v2 reader, then checks the supported mapping on the genuine scoped owner and the released safetensors loader. A CPU pass covers its small random Qwen3 host only.
+
+## Native collection and training
+
+Set `--model-dir` and `--manifest-sha256` to the exact original staged Music3 model and reviewed manifest. Expose one CUDA device, set `CUBLAS_WORKSPACE_CONFIG=:4096:8`, and run within the host's Music3 admission, memory, timeout and cleanup controls. On the shared host the handoff GPU lease is exclusive. Check entry floors again after acquiring it. Hold the lease until the owned process exits.
+
+```sh
+python "$R/native_preflight.py" --model-dir "$MODEL" --manifest-sha256 "$MANIFEST_SHA"
+python "$R/run_arm.py" --stage collect --concept piano --seed 1 --out "$NEW_CACHE" --model-dir "$MODEL" --manifest-sha256 "$MANIFEST_SHA"
+python "$R/run_arm.py" --stage train --concept piano --seed 1 --cache "$NEW_CACHE" --out "$NEW_RUN" --model-dir "$MODEL" --manifest-sha256 "$MANIFEST_SHA"
+```
+
+The stock `particle-slider train --interface response` lane supports the original unscoped recipe. For fresh A3 work, use the opt-in scoped owner and actual completed native teacher responses; the stock CLI rejects a scoped-init option. The owner calls the original ParticleGAN engine. Native training declares horizon 128 and exports RAW32. Quarter checkpoints retain the actual completed counts. A cache can be reused across training seeds on the same model and concept. The branch does not publish adapters or WAVs.
+
+## Blind preference session
+
+Each of the 20 input JSON records contains a `baseline` and a `candidate` object. Each object supplies the held-out `case` ID, `concept`, exact `caption`, `lyrics`, `training_seed`, `render_seed`, frozen positive `strength`, `sampler` identity, WAV `path` relative to the manifest, and `sha256`. Both sides must agree on all matching fields. Select the 20 comparisons before listening. The builder verifies file hashes and balances left/right position. Its private key stays beside the public directory.
+
+```sh
+python "$R/listen/recipe_ab.py" build "$MATCHED_PAIRS" "$NEW_LISTEN_SESSION" --seed 3
+python -m http.server --bind 127.0.0.1 --directory "$NEW_LISTEN_SESSION/public" 8903
+python "$R/listen/recipe_ab.py" score "$NEW_LISTEN_SESSION/key.json" "$RESPONSES"
+```
+
+The listener opens the local session, plays both clips in full and downloads the JSONL. A complete session yields 20 unique responses. Use the existing shared listening protocol for direction and damage; the preference session here addresses only the separate 15/20 criterion. Keep listening audio and answer keys outside Git.

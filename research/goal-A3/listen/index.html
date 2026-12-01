@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Music recipe comparison</title>
+<style>body{font:18px/1.55 system-ui,sans-serif;background:#f5f3ee;color:#182521;max-width:36rem;margin:6vh auto;padding:1rem}h1{font-size:1.8rem}audio{display:block;width:100%;margin:.4rem 0 1rem}button{font:inherit;padding:.45rem 1rem;margin-right:.75rem}label{display:block;margin-top:1rem}</style>
+<main><h1>Music recipe comparison</h1><p id="progress" aria-live="polite"></p><h2 id="question"></h2><div id="choices"></div></main>
+<script type="module">
+const progress = document.getElementById("progress"), question = document.getElementById("question"), choices = document.getElementById("choices");
+async function main() {
+  const reply = await fetch("session.json");
+  if (!reply.ok) throw Error("Could not load session.");
+  const {session, trials} = await reply.json();
+  const storage = "recipe-ab-" + session;
+  const answers = JSON.parse(localStorage.getItem(storage) || "[]");
+  function render() {
+    choices.replaceChildren();
+    if (answers.length === trials.length) {
+      progress.textContent = "Session complete";
+      question.textContent = "Save your responses";
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([answers.map(row => JSON.stringify(row)).join("\n") + "\n"], {type:"application/x-ndjson"}));
+      link.download = "recipe-responses.jsonl"; link.textContent = "Download responses"; choices.append(link); return;
+    }
+    const trial = trials[answers.length], played = {a:false,b:false}, buttons = [];
+    progress.textContent = "Trial " + (answers.length + 1) + " of " + trials.length + ". Listen to both clips in full.";
+    question.textContent = trial.question;
+    const start = performance.now();
+    for (const slot of ["a", "b"]) {
+      const label = document.createElement("label"), audio = document.createElement("audio"), play = document.createElement("button");
+      const name = slot.toUpperCase(); label.textContent = "Clip " + name; play.textContent = "Play " + name;
+      audio.src = trial[slot]; audio.preload = "auto"; label.append(audio, play); choices.append(label);
+      play.onclick = async () => { for (const other of choices.querySelectorAll("audio")) other.pause(); audio.currentTime = 0; await audio.play(); };
+      audio.onended = () => { played[slot] = true; for (const btn of buttons) btn.disabled = !(played.a && played.b); };
+    }
+    for (const slot of ["a", "b"]) {
+      const btn = document.createElement("button"); btn.disabled = true; btn.textContent = "Choose " + slot.toUpperCase();
+      btn.onclick = () => { answers.push({session,id:trial.id,choice:slot,played,rt_ms:Math.round(performance.now()-start)}); localStorage.setItem(storage,JSON.stringify(answers)); render(); };
+      buttons.push(btn); choices.append(btn);
+    }
+  }
+  render();
+}
+main().catch(e=>{progress.textContent=e.message;});
+</script></html>

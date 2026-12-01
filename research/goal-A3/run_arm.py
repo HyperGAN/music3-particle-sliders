@@ -48,8 +48,9 @@ def collect(args, config, rows):
         config["model_identity"] = adapter.model_identity
         (args.out/"verified-config.json").write_text(json.dumps(config, sort_keys=True))
         fields = []
+        whole = []
         with lifecycle.observe_native(adapter.model, adapter.network, options), torch.no_grad():
-            for row in rows:
+            for i, row in enumerate(rows):
                 ids = []
                 for caption in ("neutral", "positive"):
                     tokens, mask = tokenize_text(tokenizer, assemble_text(row[caption], row["lyrics"]), adapter.model.device)
@@ -59,12 +60,11 @@ def collect(args, config, rows):
                         raise ValueError("Teacher context exceeds native budget")
                     ids.append(prefix)
                 original = adapter.prepare(AudioRow(*ids, history_tokens=len(row["history_ids"])))
-                fields.append(cache.restore(cache.dump(original), "cpu"))
-        whole = []
-        for i, field in enumerate(fields):
-            path = args.out/f"teacher-{i}.pt"
-            torch.save(cache.dump(field), path)
-            whole.append(path)
+                field = cache.restore(cache.dump(original), "cpu")
+                path = args.out/f"teacher-{i}.pt"
+                torch.save(cache.dump(field), path)
+                fields.append(field)
+                whole.append(path)
     finally:
         close()
     seal(config, args, fields, whole, collector, teachers)
@@ -72,6 +72,13 @@ def collect(args, config, rows):
 
 def seal(config, args, fields, whole, collector, teachers):
     from music3 import native_binding
+    from music3_scoped.util import read_packet
+    # The released model identity includes TorchVersion, a str subclass that the
+    # scoped weights-only reader cannot deserialize. Preserve its exact text.
+    assets = config["model_identity"]["native_assets"]
+    if assets["actual_torch"] != torch.__version__:
+        raise ValueError("Verified Torch version differs from the current runtime")
+    assets["actual_torch"] = str(assets["actual_torch"])
     sources = [record(p) for p in (collector, teachers, lifecycle.__file__, native_binding.__file__, config["manifest"])]
     origins = [dict(scope="completed-native", complete_prepared_output=True, row=i,
                     teacher_identity=cache.teacher_identity(config), whole_output_files=[record(path)],
@@ -81,6 +88,9 @@ def seal(config, args, fields, whole, collector, teachers):
                 and request["teacher_identity"] == cache.teacher_identity(config) and verify_origins(origins))
     pin = save_prepared_cache(args.out/"cache.pt", config=config, prepared=fields, teacher_origins=origins,
                               cache_id="A3-"+args.concept, scope="completed-native", owner_admission=admit)
+    packet = read_packet(pin)
+    if packet["teacher_identity"] != cache.teacher_identity(config):
+        raise ValueError("Restricted reader returned a different teacher identity")
     receipt = dict(config=config, cache=record(pin.path), origins=origins, concept=args.concept)
     (args.out/"completed.json").write_text(json.dumps(receipt, sort_keys=True))
 
@@ -146,7 +156,7 @@ def native_config(args):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--stage", choices=["collect","train","recover-train"], required=True)
+    p.add_argument("--stage", choices=["collect","train","recover-train","reseal-train"], required=True)
     p.add_argument("--concept", choices=["piano","brightness"], required=True)
     p.add_argument("--seed", type=int, required=True, choices=[1,2,3])
     p.add_argument("--out", type=Path, required=True)
@@ -169,6 +179,14 @@ def main():
         train(args)
         return
     config = native_config(args)
+    if args.stage == "reseal-train":
+        from recover_piano import verify_saved_rows, verified_config
+        fields, paths = verify_saved_rows(args)
+        config = verified_config(args)
+        seal(config, args, fields, paths, args.partial/"collector.py", args.partial/"teachers.json")
+        args.cache = args.out
+        train(args)
+        return
     if args.stage == "recover-train":
         from recover_piano import verify_saved_rows
         fields, paths = verify_saved_rows(args)

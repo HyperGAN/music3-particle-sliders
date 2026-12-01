@@ -1,6 +1,7 @@
 """Authenticate the two saved teacher rows from the interrupted GPU0 collector."""
 
 import hashlib
+import json
 from pathlib import Path
 
 import torch
@@ -34,3 +35,19 @@ def verify_saved_rows(args):
     fields = [cache.restore(torch.load(path, map_location="cpu", weights_only=True), "cpu") for path in paths]
     cache.validate_prepared(fields, dict(lane="native4096", width=4096, max_sequence_length=256))
     return fields, paths
+
+
+def verified_config(args):
+    """Use the model identity already authenticated by the first recovery run."""
+    if args.cache is None:
+        raise ValueError("Expected the original recovery cache and JSON evidence")
+    data = (args.cache/"completed.json").read_bytes()
+    if hashlib.sha256(data).hexdigest() != "5be13c62d5d2c7f5b9e1c6bee04545bf11c3eb063d1a23f185c1b2357e7b9038":
+        raise ValueError("Prior verified model and teacher evidence changed")
+    completed = json.loads(data)
+    config = completed["config"]
+    if config != json.loads((args.cache/"verified-config.json").read_bytes()):
+        raise ValueError("Verified model configuration differs from the prior recovery")
+    if hashlib.sha256((args.cache/"cache.pt").read_bytes()).hexdigest() != completed["cache"]["sha256"]:
+        raise ValueError("Original refused cache differs")
+    return config

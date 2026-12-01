@@ -18,6 +18,8 @@ def main():
     p.add_argument("--role", choices=["detached","reference","attached"], required=True)
     p.add_argument("--export", type=Path, help="Directory from the native export check")
     p.add_argument("--strength", type=float, required=True)
+    p.add_argument("--allocator-gib", type=int, choices=(22,35), default=22,
+                   help="Use 35 only under the Music3 finished-audio 36 GiB device/28 GiB RSS guard")
     p.add_argument("--schedule", choices=("constant","cached-constant","alternating"), default="constant")
     args = p.parse_args()
     if args.schedule != "constant" and args.role != "attached":
@@ -46,7 +48,7 @@ def main():
                output=str(args.out/"clip.mp3"), adapter=str(adapter) if adapter else None, strength=args.strength)
     configure()
     import torch
-    torch.cuda.set_per_process_memory_fraction((22*2**30)/torch.cuda.get_device_properties(0).total_memory, 0)
+    torch.cuda.set_per_process_memory_fraction((args.allocator_gib*2**30)/torch.cuda.get_device_properties(0).total_memory, 0)
     trace = {}
     from scheduled_render import bind
     with bind(args.schedule, trace) if args.schedule != "constant" else nullcontext():

@@ -79,11 +79,15 @@ def train(args):
     config, pin = completed["config"], completed["cache"]
     if completed["concept"] != args.concept or record(pin["path"]) != pin:
         raise ValueError("Wrong cache for this concept")
+    if (Path(config["model_dir"]) != args.model_dir.resolve(strict=True) or
+            config["manifest_sha256"] != args.manifest_sha256):
+        raise ValueError("Caller model or manifest differs from completed cache")
     config["seed"] = args.seed
     verify_origins(completed["origins"])
     cohort = f"A3-{args.concept}-baseline-s{args.seed}"
+    mode = "resume" if args.resume else "fresh"
     def admit(request):
-        return (request["operation"] == "fresh" and request["cohort_id"] == cohort
+        return (request["operation"] == mode and request["cohort_id"] == cohort
                 and request["options"]["config"] == config and request["new_teacher_or_tokenizer_calls"] == 0
                 and verify_origins(completed["origins"]))
     def factory(request):
@@ -94,8 +98,8 @@ def train(args):
                    local_files_only=True, trust_remote_code=False, use_safetensors=True,
                    torch_dtype=torch.bfloat16, attn_implementation="eager").to(config["device"]).eval().requires_grad_(False)
     with open_training(config=config, cache=file_pin(pin["path"]), directory=args.out/"training",
-                       mode="fresh", cohort_id=cohort, component_factory=factory, owner_admission=admit, ema_decay=None) as owner:
-        for i in range(1, 33):
+                       mode=mode, resume=file_pin(args.resume) if args.resume else None, cohort_id=cohort, component_factory=factory, owner_admission=admit, ema_decay=None) as owner:
+        for i in range(owner.inherited_steps + 1, 33):
             owner.update()
             if i % 8 == 0:
                 owner.save(args.out/f"FULL{i}.pt")
@@ -113,11 +117,14 @@ def main():
     p.add_argument("--seed", type=int, required=True, choices=[1,2,3])
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--cache", type=Path)
+    p.add_argument("--resume", type=Path, help="Exact FULL from the same A3 arm and seed")
     p.add_argument("--model-dir", type=Path, required=True)
     p.add_argument("--manifest-sha256", required=True)
     args = p.parse_args()
     if len(os.environ.get("CUDA_VISIBLE_DEVICES", "").split(",")) != 1 or not os.environ.get("CUDA_VISIBLE_DEVICES"):
         p.error("Expose exactly one leased GPU")
+    if args.resume and args.stage != "train":
+        p.error("Only training can resume a FULL")
     configure()
     ownership.guard()
     torch.cuda.set_per_process_memory_fraction((22*2**30) / torch.cuda.get_device_properties(0).total_memory, 0)

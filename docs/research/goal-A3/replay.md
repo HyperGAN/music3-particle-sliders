@@ -35,3 +35,7 @@ python "$R/listen/recipe_ab.py" score "$NEW_LISTEN_SESSION/key.json" "$RESPONSES
 ```
 
 The listener opens the local session, plays both clips in full and downloads the JSONL. A complete session yields 20 unique responses. Use the existing shared listening protocol for direction and damage; the preference session here addresses only the separate 15/20 criterion. Keep listening audio and answer keys outside Git.
+
+For a complete archived cell6 LM coverage check, run `check_retained_lm.py CORE ARCHIVE NEW_DIRECTORY`. An all-skipped frozen scorer run can exit zero. The wrapper checks each case's actual verdict.
+
+After a native RAW32 exists, `export_native.py --raw RAW32.pt --raw-sha256 SHA --cache CACHE_DIR --out NEW_EXPORT` verifies the scoped RAW and original cache, maps the live parameter objects, checks the released safetensors loader at strengths 0/0.5/1 on a genuine teacher token sequence, and writes the tensor-name mapping and hashes. Run `render_case.py --case CASE --model-dir MODEL --out NEW_RENDER --role attached --export NEW_EXPORT --strength 0.5` under the same guards for a constant native sample. For a base or positive-caption reference, use `--role detached` or `--role reference` with zero strength and omit the export. The renderer records the product MP3 and the SHA-256 of its decoded 44.1 kHz stereo WAV. Generate both detached repeats and all attached rungs on the same case before declaring waveform OFF exactness. The research tools that read or write PCM require `soundfile==0.13.1`.

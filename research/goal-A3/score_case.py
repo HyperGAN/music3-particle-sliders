@@ -85,7 +85,7 @@ def main():
     else:
         values = [brightness(clip[r][1]) for r in ("zero","on")]
     record = dict(case=case, raw_sha256=zero["raw_sha256"], on_strength=on["strength"], schedule=on["schedule"],
-                  off=values[0], on=values[1], proxy_delta=values[1]-values[0], lm_score=scored["verdict"],
+                  step_trace=on["step_trace"], off=values[0], on=values[1], proxy_delta=values[1]-values[0], lm_score=scored["verdict"],
                   lm_file_sha256=digest(result_file), scorer_sha256=SCORER_SHA,
                   waveform_off_exact=zero["decoded_wav_sha256"] == clip["detached"][0]["decoded_wav_sha256"],
                   clip_sha256={r:v[0]["decoded_wav_sha256"] for r,v in clip.items()})

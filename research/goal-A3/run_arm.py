@@ -46,6 +46,7 @@ def collect(args, config, rows):
         adapter, tokenizer, close = lifecycle._build_native(options, checkpointing=True)
     try:
         config["model_identity"] = adapter.model_identity
+        (args.out/"verified-config.json").write_text(json.dumps(config, sort_keys=True))
         fields = []
         with lifecycle.observe_native(adapter.model, adapter.network, options), torch.no_grad():
             for row in rows:
@@ -59,27 +60,40 @@ def collect(args, config, rows):
                     ids.append(prefix)
                 original = adapter.prepare(AudioRow(*ids, history_tokens=len(row["history_ids"])))
                 fields.append(cache.restore(cache.dump(original), "cpu"))
-        origins = []
-        from music3 import native_binding
+        whole = []
         for i, field in enumerate(fields):
-            whole = args.out/f"teacher-{i}.pt"
-            torch.save(cache.dump(field), whole)
-            origins.append(dict(scope="completed-native", complete_prepared_output=True, row=i,
-                                teacher_identity=cache.teacher_identity(config), whole_output_files=[record(whole)],
-                                source_files=[record(collector),record(teachers),record(lifecycle.__file__),
-                                              record(native_binding.__file__),record(config["manifest"])]))
-        def admit(request):
-            return (request["operation"] == "serialize-completed-cache" and request["teacher_origins"] == origins
-                    and request["teacher_identity"] == cache.teacher_identity(config) and verify_origins(origins))
-        pin = save_prepared_cache(args.out/"cache.pt", config=config, prepared=fields, teacher_origins=origins,
-                                  cache_id="A3-"+args.concept, scope="completed-native", owner_admission=admit)
-        receipt = dict(config=config, cache=record(pin.path), origins=origins, concept=args.concept)
-        (args.out/"completed.json").write_text(json.dumps(receipt, sort_keys=True))
+            path = args.out/f"teacher-{i}.pt"
+            torch.save(cache.dump(field), path)
+            whole.append(path)
     finally:
         close()
+    seal(config, args, fields, whole, collector, teachers)
 
 
-def train(args):
+def seal(config, args, fields, whole, collector, teachers):
+    from music3 import native_binding
+    sources = [record(p) for p in (collector, teachers, lifecycle.__file__, native_binding.__file__, config["manifest"])]
+    origins = [dict(scope="completed-native", complete_prepared_output=True, row=i,
+                    teacher_identity=cache.teacher_identity(config), whole_output_files=[record(path)],
+                    source_files=sources) for i, path in enumerate(whole)]
+    def admit(request):
+        return (request["operation"] == "serialize-completed-cache" and request["teacher_origins"] == origins
+                and request["teacher_identity"] == cache.teacher_identity(config) and verify_origins(origins))
+    pin = save_prepared_cache(args.out/"cache.pt", config=config, prepared=fields, teacher_origins=origins,
+                              cache_id="A3-"+args.concept, scope="completed-native", owner_admission=admit)
+    receipt = dict(config=config, cache=record(pin.path), origins=origins, concept=args.concept)
+    (args.out/"completed.json").write_text(json.dumps(receipt, sort_keys=True))
+
+
+
+def load_base(config):
+    from transformers import AutoModelForCausalLM
+    return AutoModelForCausalLM.from_pretrained(str(Path(config["model_dir"])/"language_model"),
+               local_files_only=True, trust_remote_code=False, use_safetensors=True,
+               torch_dtype=torch.bfloat16, attn_implementation="eager").to(config["device"]).eval().requires_grad_(False)
+
+
+def train(args, verified_model=None):
     if args.cache is None:
         raise ValueError("Training requires the completed cache directory")
     completed = json.loads((args.cache/"completed.json").read_text())
@@ -100,10 +114,7 @@ def train(args):
     def factory(request):
         if not admit(request):
             raise ValueError("Unrecognized native training request")
-        from transformers import AutoModelForCausalLM
-        return AutoModelForCausalLM.from_pretrained(str(Path(config["model_dir"])/"language_model"),
-                   local_files_only=True, trust_remote_code=False, use_safetensors=True,
-                   torch_dtype=torch.bfloat16, attn_implementation="eager").to(config["device"]).eval().requires_grad_(False)
+        return verified_model if verified_model is not None else load_base(config)
     with open_training(config=config, cache=file_pin(pin["path"]), directory=args.out/"training",
                        mode=mode, resume=file_pin(args.resume) if args.resume else None, cohort_id=cohort, component_factory=factory, owner_admission=admit, ema_decay=None) as owner:
         for i in range(owner.inherited_steps + 1, 33):
@@ -123,13 +134,24 @@ def train(args):
 PANELS = Path(__file__).with_name("panels")/"teachers.json"
 
 
+def native_config(args):
+    root = args.model_dir.resolve(strict=True)
+    return dict(lane="native4096", model_identity={}, steps=128, batch=2, seed=args.seed, width=4096,
+                  device="cuda:0", base_precision="bfloat16", checkpointing=True, max_sequence_length=256,
+                  pg_source_profile="release-0.11.1", penalty_input_domain="continuous", preset="bispf_optimized",
+                  ema_decay=None, lr=1e-6, d_lr_mult=18000.000000000004, prior_lr_mult=29999.999999999996,
+                  model_dir=str(root), manifest=str(root/"qualification-manifest.json"),
+                  manifest_sha256=args.manifest_sha256, native_numerical_profile=PROFILE)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--stage", choices=["collect","train"], required=True)
+    p.add_argument("--stage", choices=["collect","train","recover-train"], required=True)
     p.add_argument("--concept", choices=["piano","brightness"], required=True)
     p.add_argument("--seed", type=int, required=True, choices=[1,2,3])
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--cache", type=Path)
+    p.add_argument("--partial", type=Path, help="Source directory of the two pinned A3 teacher rows")
     p.add_argument("--resume", type=Path, help="Exact FULL from the same A3 arm and seed")
     p.add_argument("--model-dir", type=Path, required=True)
     p.add_argument("--manifest-sha256", required=True)
@@ -146,13 +168,20 @@ def main():
     if args.stage == "train":
         train(args)
         return
-    root = args.model_dir.resolve(strict=True)
-    config = dict(lane="native4096", model_identity={}, steps=128, batch=2, seed=args.seed, width=4096,
-                  device="cuda:0", base_precision="bfloat16", checkpointing=True, max_sequence_length=256,
-                  pg_source_profile="release-0.11.1", penalty_input_domain="continuous", preset="bispf_optimized",
-                  ema_decay=None, lr=1e-6, d_lr_mult=18000.000000000004, prior_lr_mult=29999.999999999996,
-                  model_dir=str(root), manifest=str(root/"qualification-manifest.json"),
-                  manifest_sha256=args.manifest_sha256, native_numerical_profile=PROFILE)
+    config = native_config(args)
+    if args.stage == "recover-train":
+        from recover_piano import verify_saved_rows
+        fields, paths = verify_saved_rows(args)
+        # The original collector authenticated all native bytes before writing either row.
+        # Reconcile that exact base identity on the resident model before sealing the cache.
+        lifecycle._validate_model(api.original_options(config))
+        model = load_base(config)
+        config["model_identity"] = api.model_identity(model, config)
+        (args.out/"verified-config.json").write_text(json.dumps(config, sort_keys=True))
+        seal(config, args, fields, paths, args.partial/"collector.py", args.partial/"teachers.json")
+        args.cache = args.out
+        train(args, model)
+        return
     collect(args, config, json.loads(PANELS.read_text())[args.concept])
 
 

@@ -40,6 +40,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     for role in ("zero","on","detached","reference","core","out","lm_cache"):
         p.add_argument("--"+role.replace("_","-"), type=Path, required=True)
+    p.add_argument("--lm-python", type=Path, default=Path(sys.executable),
+                   help="Interpreter from the original LM scorer calibration")
     p.add_argument("--piano-measurements", type=Path, nargs=2, metavar=("OFF_JSON","ON_JSON"))
     args = p.parse_args()
     clip = {r:load_clip(getattr(args,r), "attached" if r in ("zero","on") else r)
@@ -63,7 +65,7 @@ def main():
         (out/name).symlink_to(clip[role][1].resolve(strict=True))
     (out/"LISTEN.md").write_text(f"- lyrics: `{case['lyrics']}`\n- requested: {case['seconds']}s\n- seed: {case['render_seed']}\n")
     launch = Path(__file__).with_name("run_frozen_lm.py")
-    proc = subprocess.run([sys.executable,str(launch),str(scorer),"score",str(out),"--device","cuda:0",
+    proc = subprocess.run([str(args.lm_python),str(launch),str(scorer),"score",str(out),"--device","cuda:0",
                            "--cache_dir",str(args.lm_cache.absolute()),"--out",str(out/"board.tsv")], check=False)
     result_file = out/"lm_scores.json"
     if not result_file.exists():

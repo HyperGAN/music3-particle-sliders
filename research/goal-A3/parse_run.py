@@ -22,13 +22,60 @@ def checked(record, path=None):
     return path
 
 
-def parse(prod, out=None):
-    """Return the pinned environment, and historical measurements when given their archive."""
-    prod = Path(prod)
-    lock = json.loads(read(prod / "music3/response-core.lock.json"))
-    pins = dict(core_commit=lock["core"]["commit"], particlegan=lock["particlegan"]["version"])
+def pins(prod):
+    lock = json.loads(read(Path(prod)/"music3/response-core.lock.json"))
+    return dict(core_commit=lock["core"]["commit"], particlegan=lock["particlegan"]["version"])
+
+
+def parse(prod, out=None, split="development"):
+    """Parse one complete A3 seed; incomplete panels cannot become measured scores."""
+    result = pins(prod)
     if out is None:
-        return pins
+        return result
+    out = Path(out)
+    training = json.loads(read(out/"training.json"))
+    if any(training[k] != result[k] for k in result) or training["ema_decay"] is not None:
+        raise ValueError("Training runtime or EMA differs from the product")
+    if training["completed_steps"] != 32 or training["horizon"] != 128 or training["seed"] not in (1,2,3):
+        raise ValueError("Unexpected training seed or endpoint")
+    checked(training["cache"])
+    checked(training["raw"])
+    panel = json.loads(read(Path(__file__).with_name("panels")/"cases.json"))
+    expected = [c for c in panel if c["split"] == split and c["concept"] == training["concept"]]
+    if len(expected) != 8:
+        raise ValueError("Unknown registered panel")
+    rows = []
+    clip_hashes = {}
+    for case in expected:
+        folder = out/"scores"/split/case["id"]
+        r = json.loads(read(folder/"case-result.json"))
+        if r["case"] != case or r["raw_sha256"] != training["raw"]["sha256"]:
+            raise ValueError("Scored case or RAW differs from training")
+        if digest(folder/"lm_scores.json") != r["lm_file_sha256"] or json.loads(read(folder/"lm_scores.json"))["verdict"] != r["lm_score"]:
+            raise ValueError("Frozen LM verdict changed")
+        actual_wavs = sorted(digest(w) for w in folder.glob("*.wav"))
+        if actual_wavs != sorted(r["clip_sha256"].values()):
+            raise ValueError("Ladder audio differs from first scores")
+        if r["proxy_delta"] != r["on"]-r["off"]:
+            raise ValueError("Wrong matched gain")
+        rows.append(r)
+        clip_hashes[case["id"]] = r["clip_sha256"]
+    settings = {(r["schedule"],r["on_strength"]) for r in rows}
+    if len(settings) != 1:
+        raise ValueError("A seed receipt must bind one frozen setting across captions")
+    schedule, strength = settings.pop()
+    mean = lambda key: statistics.mean(r[key] for r in rows)
+    return dict(**result, teacher_cache_sha256=training["cache"]["sha256"], raw_sha256=training["raw"]["sha256"],
+                training_seeds=[training["seed"]], strength_schedule=dict(kind=schedule,strength=strength),
+                clip_sha256=clip_hashes, metrics={r["case"]["id"]:r for r in rows},
+                score=dict(name=training["concept"]+" ON minus OFF", per_seed=[mean("proxy_delta")],
+                           off=[mean("off")], on=[mean("on")]),
+                every_lm_pass=all(r["lm_score"]=="PASS" for r in rows))
+
+
+def retained(prod, out):
+    prod = Path(prod)
+    current = pins(prod)
     published = json.loads(read(prod / "docs/finished-output-lr-decision.json"))
     evidence = published["evidence"]
     decision_file = checked(evidence["decision"], Path(out) / evidence["decision"]["artifact_id"])
@@ -80,7 +127,7 @@ def parse(prod, out=None):
         raise ValueError("Published rate means differ from retained first measurements")
     if max(means, key=means.get) != selected or cells[selected] != published["per_case_gains"]:
         raise ValueError("Released selection differs")
-    return dict(current_product_pin=pins, historical_product_commit=source["origins"]["music3-particle-sliders"]["vcs_info"]["commit_id"],
+    return dict(current_product_pin=current, historical_product_commit=source["origins"]["music3-particle-sliders"]["vcs_info"]["commit_id"],
                 core_commit=source["origins"]["particle-sliders-core"]["vcs_info"]["commit_id"],
                 particlegan=source["engine"]["particlegan"]["version"], arm=selected,
                 training_seed=session["options"]["seed"], horizon=session["options"]["steps"],
@@ -102,6 +149,10 @@ def parse(prod, out=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("product", type=Path)
-    parser.add_argument("--retained", type=Path)
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--retained", type=Path)
+    source.add_argument("--native", type=Path)
+    parser.add_argument("--split", choices=("development","held-out"), default="development")
     args = parser.parse_args()
-    print(json.dumps(parse(args.product, args.retained), sort_keys=True, indent=2))
+    data = retained(args.product, args.retained) if args.retained else parse(args.product, args.native, args.split)
+    print(json.dumps(data, sort_keys=True, indent=2))

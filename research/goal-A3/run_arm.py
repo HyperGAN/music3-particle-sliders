@@ -112,6 +112,12 @@ def train(args):
                 owner.save(args.out/f"FULL{i}.pt")
                 owner.export(args.out/f"RAW{i}.pt")
                 print(f"{100*i//32}%  completed_updates={owner.game.completed_steps}", flush=True)
+        if owner.game.completed_steps != 32:
+            raise ValueError("Expected the registered RAW32 endpoint")
+        final = args.out/"RAW32.pt" if owner.inherited_steps < 32 else Path(owner.entry_RAW.path)
+        receipt = dict(arm=cohort, concept=args.concept, seed=args.seed, completed_steps=32, horizon=128, ema_decay=None,
+                       core_commit=lifecycle.MILESTONE, particlegan="0.11.1", cache=pin, raw=record(final))
+        (args.out/"training.json").write_text(json.dumps(receipt, indent=2))
 
 
 PANELS = Path(__file__).with_name("panels")/"teachers.json"

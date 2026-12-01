@@ -26,7 +26,7 @@ The stock `particle-slider train --interface response` lane supports the origina
 
 ## Blind preference session
 
-Each of the 20 input JSON records contains a `baseline` and a `candidate` object. Each object supplies the held-out `case` ID, `concept`, exact `caption`, `lyrics`, `training_seed`, `render_seed`, frozen positive `strength`, `sampler` identity, WAV `path` relative to the manifest, and `sha256`. Both sides must agree on all matching fields. Select the 20 comparisons before listening. The builder verifies file hashes and balances left/right position. Its private key stays beside the public directory.
+Each of the 20 input JSON records contains a `baseline` and a `candidate` object. Each object supplies the held-out `case` ID, `concept`, exact `caption`, `lyrics`, `training_seed`, `render_seed`, frozen positive `strength`, `sampler` identity, WAV `path` relative to the manifest, and `sha256`. Both sides must agree on all matching fields. The builder pins ten cells per concept. For zero-based index i from 0 to 9, use held-out case 1 + (i modulo 8) and training seed 1 + (i modulo 3). The builder verifies file hashes and balances left/right position. Its private key stays beside the public directory.
 
 ```sh
 python "$R/listen/recipe_ab.py" build "$MATCHED_PAIRS" "$NEW_LISTEN_SESSION" --seed 3

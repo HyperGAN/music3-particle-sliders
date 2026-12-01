@@ -1,7 +1,6 @@
 """Try the frozen LM scorer on exactly the retained cell6 development audio."""
 import argparse
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -34,7 +33,7 @@ def main():
         for key, name in [("OFF_id", "01_slider_neutral_base_zero.wav"), ("ON_id", "02_slider_Piano_plus1.wav")]:
             (folder/name).symlink_to(checked(files[pair[key]]))
         lyrics = case["lyrics"].replace("\n", " / ")
-        (folder/"LISTEN.md").write_text(f"- lyrics: `{lyrics}`\n- seed: {case['seed']}\n")
+        (folder/"LISTEN.md").write_text(f"- lyrics: `{lyrics}`\n- seed: {case['seed']}\n- requested: {protocol['prospective_audio_request']['audio_duration_seconds']}s\n")
     # No archive asset is a matched positive-caption/no-adapter REF. Keep the
     # original identities. In particular, the trained ON cannot serve as REF.
     proc = subprocess.run([sys.executable, str(args.core/"scripts/lm_score.py"), "score", *map(str, dirs),

@@ -2,7 +2,6 @@
 import copy
 import json
 import math
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -30,9 +29,10 @@ def test_matched_trials_blinding_and_frozen_cutoff(tmp_path):
     held = [c for c in rows if c["split"] == "held-out"]
     pairs = []
     for i in range(20):
-        case = held[i % len(held)]
+        j = i % 10
+        case = held[(i//10)*8 + j%8]
         common = {k:case[k] for k in ("concept","caption","lyrics","render_seed")}
-        common.update(case=case["id"],training_seed=1+i//len(held),strength=0.5,sampler="fixture")
+        common.update(case=case["id"],training_seed=1+j%3,strength=0.5,sampler="fixture")
         pair = {}
         for k in ("baseline","candidate"):
             path = tmp_path/f"{i}-{k}.wav"

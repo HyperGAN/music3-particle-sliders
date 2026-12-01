@@ -21,6 +21,9 @@ def build(manifest, output, seed):
     rng.shuffle(sides)
     if len(pairs) != 20 or output.exists():
         raise ValueError("Supply 20 matched held-out pairs and a new output directory")
+    # Choose the trial cells before looking at either recipe's outputs. Each
+    # concept contributes ten cases with training seed rotating through 1/2/3.
+    expected = {(f"{concept}-hold-{1+i%8}", 1+i%3) for concept in CONCEPTS for i in range(10)}
     seen, trials, key = set(), [], []
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
@@ -55,6 +58,8 @@ def build(manifest, output, seed):
                 trial[slot] = "clips/" + dst.name
             trials.append(trial)
             key.append({"id": trial["id"], "candidate": side, "case": case["id"], "training_seed": base["training_seed"]})
+        if seen != expected:
+            raise ValueError("Manifest differs from the pre-registered twenty held-out comparisons")
         session = hashlib.sha256(json.dumps(trials, sort_keys=True).encode()).hexdigest()
         (staging/"public/session.json").write_text(json.dumps(dict(session=session, trials=trials)))
         (staging/"key.json").write_text(json.dumps(dict(session=session, trials=key)))

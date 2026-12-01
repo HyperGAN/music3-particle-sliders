@@ -6,6 +6,7 @@ Use a new output for each collection or training attempt. Preserve failed output
 import argparse
 import json
 import os
+import shutil
 from pathlib import Path
 
 import torch
@@ -33,6 +34,12 @@ def verify_origins(origins):
 
 
 def collect(args, config, rows):
+    collector = args.out/"collector.py"
+    teachers = args.out/"teachers.json"
+    shutil.copyfile(__file__, collector)
+    shutil.copyfile(PANELS, teachers)
+    if rows != json.loads(teachers.read_bytes())[args.concept]:
+        raise ValueError("Frozen training rows changed")
     options = dict(api.original_options(config), rows=rows)
     lifecycle.validate(options)
     with lifecycle.native_initialization_rng(options):
@@ -59,7 +66,7 @@ def collect(args, config, rows):
             torch.save(cache.dump(field), whole)
             origins.append(dict(scope="completed-native", complete_prepared_output=True, row=i,
                                 teacher_identity=cache.teacher_identity(config), whole_output_files=[record(whole)],
-                                source_files=[record(Path(__file__).resolve()),record(PANELS),record(lifecycle.__file__),
+                                source_files=[record(collector),record(teachers),record(lifecycle.__file__),
                                               record(native_binding.__file__),record(config["manifest"])]))
         def admit(request):
             return (request["operation"] == "serialize-completed-cache" and request["teacher_origins"] == origins

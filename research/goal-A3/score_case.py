@@ -62,7 +62,8 @@ def main():
     for role, name in files.items():
         (out/name).symlink_to(clip[role][1].resolve(strict=True))
     (out/"LISTEN.md").write_text(f"- lyrics: `{case['lyrics']}`\n- requested: {case['seconds']}s\n- seed: {case['render_seed']}\n")
-    proc = subprocess.run([sys.executable,str(scorer),"score",str(out),"--device","cuda:0",
+    launch = Path(__file__).with_name("run_frozen_lm.py")
+    proc = subprocess.run([sys.executable,str(launch),str(scorer),"score",str(out),"--device","cuda:0",
                            "--cache_dir",str(args.lm_cache.absolute()),"--out",str(out/"board.tsv")], check=False)
     result_file = out/"lm_scores.json"
     if not result_file.exists():

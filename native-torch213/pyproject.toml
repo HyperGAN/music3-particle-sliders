@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=84.2.1"]
+build-backend = "backend"
+backend-path = ["."]
+
+[project]
+name = "music3-particle-sliders"
+version = "0.3.0+torch213cu126"
+description = "Music3 optional native AR qualification profile for Torch 2.13.0 and CUDA 12.6"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@ec1161f5d74481be3540cb0dfa63d0e8f8b54e90#subdirectory=packages/particle-sliders-core",
+  "torch @ https://download-r2.pytorch.org/whl/cu126/torch-2.13.0%2Bcu126-cp312-cp312-manylinux_2_28_x86_64.whl#sha256=8695f3c6b7966d44560275b90c5c28e5091ba33ddbb1ab33b2173782ca1e9145",
+  "transformers==5.15.0",
+  "huggingface-hub==1.27.0",
+  "safetensors==0.8.0",
+  "numpy==2.2.6",
+  "tokenizers==0.22.2",
+  "diffusers @ git+https://github.com/huggingface/diffusers.git@d5baa4fb548294f47dbca49890abd4b291204c60",
+]
+
+[project.optional-dependencies]
+merge = ["particle-slider-merging @ git+https://github.com/HyperGAN/particle-sliders.git@84c285b38c56d153fb76cd643bb47346579ae29b#subdirectory=packages/particle-slider-merging"]
+response-fixture = ["transformers==5.15.0"]
+test = ["pytest>=8", "particle-slider-merging @ git+https://github.com/HyperGAN/particle-sliders.git@84c285b38c56d153fb76cd643bb47346579ae29b#subdirectory=packages/particle-slider-merging"]
+
+[project.scripts]
+music3-sample = "music3.sample:main"
+
+[project.entry-points."particle_sliders.merge_backends"]
+minimax-music3 = "music3.merge:merge"
+music3 = "music3.merge:merge"
+
+[project.entry-points."particle_sliders.response_backends"]
+music3 = "music3.lifecycle:BACKEND"
+
+[project.entry-points."particle_sliders.inference_backends"]
+music3 = "music3.lifecycle:INFERENCE"
+
+[tool.setuptools.packages.find]
+include = ["music3*"]
+
+[tool.setuptools.package-data]
+music3 = ["response-core.lock.json", "data/*.json", "native-assets.lock.json"]

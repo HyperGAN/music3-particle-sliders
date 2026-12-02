@@ -1,0 +1,32 @@
+--- a/music3/native_assets.py
++++ b/music3/native_assets.py
+@@ -14,3 +14,3 @@
+-PROFILE='music3-bf16-eager-strict-engine-v1'
++PROFILE='music3-bf16-eager-strict-engine-torch213-cu126-v1'
+ PG_PROFILE='release-0.11.1'
+ MODEL_REVISION='bd348f9c49ea3c1b39f33ace3436f8fad435f24e'
+@@ -18,5 +18,5 @@
+ LOCK=Path(__file__).with_name('native-assets.lock.json')
+ LOCK_SHA256='02d927d1fb7611e74273da8006f8fe5ccb288508958b84e9e94ba7a3564152ff'
+-VERSIONS={'torch':'2.9.1','transformers':'5.15.0','diffusers':'0.40.0.dev0',
++VERSIONS={'torch':'2.13.0+cu126','transformers':'5.15.0','diffusers':'0.40.0.dev0',
+           'huggingface-hub':'1.27.0','safetensors':'0.8.0','numpy':'2.2.6','tokenizers':'0.22.2'}
+ ARCHITECTURE=dict(hidden_size=4096,num_hidden_layers=36,num_attention_heads=32,
+@@ -202,6 +202,6 @@
+         raise ValueError('native Music3 requires explicit CUDA device and bfloat16 base precision')
+     import torch
+-    if torch.__version__!='2.9.1+cu128' or torch.version.cuda!='12.8':
+-        raise ValueError('native Music3 requires actual Torch2.9.1+cu128/CUDA12.8')
++    if torch.__version__!='2.13.0+cu126' or torch.version.cuda!='12.6':
++        raise ValueError('native Music3 requires actual Torch2.13.0+cu126/CUDA12.6')
+     policy=numerical_profile(options)
+     versions={name:metadata.version(name) for name in VERSIONS}
+--- a/music3/lifecycle.py
++++ b/music3/lifecycle.py
+@@ -513,5 +513,5 @@
+                  and options.get("pg_source_profile")=="release-0.11.1"
+                  and options.get("penalty_input_domain")=="continuous"
+-                 and options.get("native_numerical_profile")=="music3-bf16-eager-strict-engine-v1")
++                 and options.get("native_numerical_profile")=="music3-bf16-eager-strict-engine-torch213-cu126-v1")
+     unavailable = (("render", "Music3 acoustic/token sampling is unqualified; numerical hidden responses only"),)
+     if not supported:

@@ -9,6 +9,9 @@ python -m pip install '.[response-fixture,test]'
 
 Native AR responses use the explicit continuous penalty domain. Read [current native setup](NATIVE-CONTINUOUS.md).
 
+The separate [Torch 2.13.0+cu126 candidate](native-torch213/README.md) provides
+an installable native profile and an offline CPU qualification for the staged model.
+
 Replay older FULL/RAW artifacts from the matching product revision and environment.
 The [archived installation guide](https://github.com/HyperGAN/music3-particle-sliders/blob/f23889b4fafd6a63efaff2ceeb7fc4c312f9f5d6/INSTALL-COHORTS.md)
 retains their exact source and dependency pins.

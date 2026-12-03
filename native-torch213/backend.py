@@ -2,7 +2,6 @@
 from contextlib import contextmanager, chdir
 from pathlib import Path
 import shutil
-import subprocess
 import tempfile
 
 from setuptools import build_meta
@@ -23,8 +22,6 @@ def staged_product():
         metadata = (profile / "pyproject.toml").read_text().replace(
             'build-backend = "backend"\nbackend-path = ["."]', 'build-backend = "setuptools.build_meta"')
         (stage / "pyproject.toml").write_text(metadata)
-        subprocess.run(["git", "apply", "--whitespace=error", str(profile / "profile.patch")],
-                       cwd=stage, check=True)
         with chdir(stage):
             yield
 

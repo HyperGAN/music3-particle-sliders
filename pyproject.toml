@@ -11,6 +11,7 @@ requires-python = ">=3.11"
 dependencies = ["particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@317e0c1c1a234db5d440ab3fad97f50b62e0a04b#subdirectory=packages/particle-sliders-core"]
 
 [project.optional-dependencies]
+vibe = ["particle-sliders-vibe @ git+https://github.com/HyperGAN/particle-sliders.git@a911d7f519a932b1dd1a9aea5db0ea2b685e4423#subdirectory=packages/particle-sliders-vibe", "psutil>=5.9"]
 merge = ["particle-slider-merging @ git+https://github.com/HyperGAN/particle-sliders.git@70d98a31177c440e23497ae988e235cc502def20#subdirectory=packages/particle-slider-merging"]
 response-fixture = ["transformers==5.15.0"]
 native-source = ["torch==2.13.0", "transformers==5.15.0", "huggingface-hub==1.27.0", "safetensors==0.8.0", "numpy==2.2.6", "tokenizers==0.22.2", "diffusers @ git+https://github.com/huggingface/diffusers.git@d5baa4fb548294f47dbca49890abd4b291204c60"]

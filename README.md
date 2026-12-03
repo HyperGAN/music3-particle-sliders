@@ -2,8 +2,9 @@
 
 **Calculated memory:** Native BF16 LM response training: **32 GiB GPU / 32 GiB host** for batch 2,256 tokens; hidden-response inference **22 GiB GPU**. Studio uses the separate `music3-sample` command for finished audio. [Full memory ledger and limits](MEMORY.md). These are planning estimates, not measured peaks.
 
-The current root package uses shared **core0.15.2 / ParticleGAN0.11.1**
-at immutable source `ec1161f5d74481be3540cb0dfa63d0e8f8b54e90` (Python 3.11+).
+The current root package uses shared **core0.16.0 / ParticleGAN0.16.0**
+at immutable source `317e0c1c1a234db5d440ab3fad97f50b62e0a04b` (Python 3.11+, PyTorch 2.13+).
+Fresh training defaults to ParticleGAN's stock Unified v17 recipe.
 Use the installed numerical-response lifecycle for train/resume/export/inference:
 
 ```sh
@@ -19,10 +20,10 @@ See [current usage and exact source checks](NATIVE-CONTINUOUS.md),
 [installation cohorts](INSTALL-COHORTS.md), and
 [publication and qualification status](PUBLICATION-STATUS.md).
 The example is a small random Qwen3 CPU fixture on the official release.
-The [separate native source candidate](NATIVE-CONTINUOUS.md) explicitly selects
-published PG0.11.1 with the explicit continuous input domain and a strict BF16 eager profile for the
-genuine 4096-wide Music3 state. Native updates, exact continuation and public RAW
-response replay completed in the archived native runtime. The completed
+The [native source candidate](NATIVE-CONTINUOUS.md) uses the 0.16.0 release
+with the continuous input domain and a strict BF16 eager profile for the
+4096-wide Music3 state. Earlier native updates, exact continuation and public RAW
+response replay were verified in the archived runtime. The completed
 finished-audio comparison selects existing **cell6 G1e-6 RAW32** at fixed
 D0.018000000000000002 / bank0.029999999999999995 and horizon128, with equal-case
 estimated-piano attack-rise ON−OFF mean **+0.08936980775216061** across four cases.

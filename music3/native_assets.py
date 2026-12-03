@@ -11,13 +11,13 @@ import json
 import os
 from pathlib import Path
 
-PROFILE='music3-bf16-eager-strict-engine-v1'
-PG_PROFILE='release-0.11.1'
+PROFILE='music3-bf16-eager-strict-engine-torch213-cu126-v1'
+PG_PROFILE='release-0.16.0'
 MODEL_REVISION='bd348f9c49ea3c1b39f33ace3436f8fad435f24e'
 DIFFUSERS_COMMIT='d5baa4fb548294f47dbca49890abd4b291204c60'
 LOCK=Path(__file__).with_name('native-assets.lock.json')
 LOCK_SHA256='02d927d1fb7611e74273da8006f8fe5ccb288508958b84e9e94ba7a3564152ff'
-VERSIONS={'torch':'2.9.1','transformers':'5.15.0','diffusers':'0.40.0.dev0',
+VERSIONS={'torch':'2.13.0+cu126','transformers':'5.15.0','diffusers':'0.40.0.dev0',
           'huggingface-hub':'1.27.0','safetensors':'0.8.0','numpy':'2.2.6','tokenizers':'0.22.2'}
 ARCHITECTURE=dict(hidden_size=4096,num_hidden_layers=36,num_attention_heads=32,
     num_key_value_heads=8,head_dim=128,intermediate_size=12288,vocab_size=200000,max_position_embeddings=10240)
@@ -201,8 +201,8 @@ def verify_native(options):
     if options.get('base_precision')!='bfloat16' or not options.get('device','').startswith('cuda:'):
         raise ValueError('native Music3 requires explicit CUDA device and bfloat16 base precision')
     import torch
-    if torch.__version__!='2.9.1+cu128' or torch.version.cuda!='12.8':
-        raise ValueError('native Music3 requires actual Torch2.9.1+cu128/CUDA12.8')
+    if torch.__version__!='2.13.0+cu126' or torch.version.cuda!='12.6':
+        raise ValueError('native Music3 requires actual Torch2.13.0+cu126/CUDA12.6')
     policy=numerical_profile(options)
     versions={name:metadata.version(name) for name in VERSIONS}
     if versions!=VERSIONS:raise ValueError('native Music3 runtime versions differ from candidate')

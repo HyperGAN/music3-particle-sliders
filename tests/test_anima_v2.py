@@ -48,3 +48,23 @@ def test_two_updates_and_native_replay(tmp_path):
         with native.network.scaled(0.), audio.load_slider(weights, host.attention_targets(native.model),
                 host.MODEL, native.model_identity) as slider, slider.scaled(1.):
             assert torch.equal(edited, native._hidden(row.neutral_ids).float())
+
+
+def test_historical_safetensors_replays_without_opening_old_training_factory(tmp_path):
+    from music3.native_binding import Music3Backend, ParticleNetwork
+    from music3.sample import _single_native
+
+    source = Music3Backend(dummy=True, device="cpu")
+    network = ParticleNetwork(source.model)
+    with torch.no_grad():
+        for layer in network.network.unet_loras:
+            layer.lora_up.weight.normal_(std=.004)
+    path = tmp_path / "old.safetensors"
+    network.save(path, {"dummy": True, "model_identity": source.identity})
+    host = Music3Backend(dummy=True, device="cpu")
+    ids = torch.tensor([[12, 24, 31]])
+    mask = torch.ones_like(ids)
+    before = host.hidden(ids, mask).clone()
+    with _single_native(host.model, path, host.identity) as loaded, loaded.scaled(1.):
+        assert not torch.equal(before, host.hidden(ids, mask))
+    assert torch.equal(before, host.hidden(ids, mask))

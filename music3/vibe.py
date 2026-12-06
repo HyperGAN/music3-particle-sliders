@@ -21,8 +21,11 @@ def host(options, *, check=False):
     from particle_sliders_vibe.music_native import NativeMusicHost, check_native_sampler
     from .sample import MODEL, _configure_raw_worker
 
+    profile = options.get("formulation", "anima-2b-v2")
+    if profile not in (None, "anima-2b-v2"):
+        raise ValueError("Unknown native audio formulation")
     rates = {"lr", "d_lr_mult", "prior_lr_mult", "preset"}
-    if set(options) - {"model_dir", "device", "manifest", "manifest_sha256"} - rates:
+    if set(options) - {"model_dir", "device", "manifest", "manifest_sha256"} - rates - {"formulation"}:
         raise ValueError("Unknown Music3 vibe runtime option")
     root = Path(options["model_dir"]).resolve(strict=True)
     manifest = Path(options.get("manifest", root / "qualification-manifest.json")).resolve(strict=True)
@@ -34,12 +37,19 @@ def host(options, *, check=False):
                pg_source_profile=assets.PG_PROFILE, penalty_input_domain="continuous",
                checkpointing=True, **{key: options[key] for key in rates if key in options})
 
+    if profile:
+        from particle_sliders import anima_v2_audio
+        fit.pop("native_numerical_profile")
+        fit.update(formulation=profile, pg_source_profile=anima_v2_audio.SOURCE)
+        anima_v2_audio.validate(fit)
+
     def configure():
         _configure_raw_worker(None, strict=True)
 
     if check:
         configure()
-        assets.verify_native(fit)
+        if profile is None:
+            assets.verify_native(fit)
         check_native_sampler("music3.sample", MODEL, sample)
 
     # The native LM lock binds caption packing and weight shards. Bind the
@@ -49,9 +59,9 @@ def host(options, *, check=False):
         acoustic.update({f"{component}/{name}": sha
                          for name, sha in assets.source_files(root / component).items()})
     acoustic["modular_model_index.json"] = file_digest(root / "modular_model_index.json")
-    identity = dict(revision=assets.MODEL_REVISION, profile=assets.PROFILE,
+    identity = dict(revision=assets.MODEL_REVISION, profile=profile or assets.PROFILE,
                     asset_lock_sha256=file_digest(assets.LOCK), acoustic_sha256=digest(acoustic),
                     sampler_sha256=file_digest(Path(__file__).with_name("sample.py")),
                     response="native_audio_start_prefill")
-    return NativeMusicHost(MODEL, "music3", "music3.sample", sample, fit, identity,
+    return NativeMusicHost(MODEL, "music3-anima-v2" if profile else "music3", "music3.sample", sample, fit, identity,
                            configure, teacher_rows)

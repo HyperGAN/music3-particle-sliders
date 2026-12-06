@@ -43,6 +43,8 @@ retrained or migrated by the current dependency upgrade.
 [Earlier CLI and reproduction instructions](https://github.com/HyperGAN/music3-particle-sliders/blob/f23889b4fafd6a63efaff2ceeb7fc4c312f9f5d6/README.md#historical-core060-cli-contract)
 require the original product source and dependency environment.
 
+Use the [music vibe trainer](VIBE.md) to collect, fit and qualify a slider from a description of its sound.
+
 ## Merge a Music3 rack
 
 Install the `merge` extra in the same environment as the source adapters.

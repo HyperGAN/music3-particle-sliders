@@ -210,16 +210,17 @@ def render(request):
     return {"output": str(output), "nsfw_level": "safe"}
 
 
-def _configure_raw_worker(artifact):
+def _configure_raw_worker(artifact, *, strict=False):
     """Select the original RAW numerical profile inside this single-job process."""
     from particle_slider_merging.union import is_union, read_manifest
-    if not artifact:
-        return
-    raw = zipfile.is_zipfile(artifact)
-    if not raw and is_union(artifact):
-        raw = read_manifest(artifact, model=MODEL)["cohort"].get("backend") == "music3"
-    if not raw:
-        return
+    if not strict:
+        if not artifact:
+            return
+        raw = zipfile.is_zipfile(artifact)
+        if not raw and is_union(artifact):
+            raw = read_manifest(artifact, model=MODEL)["cohort"].get("backend") == "music3"
+        if not raw:
+            return
     if torch.cuda.is_initialized():
         raise RuntimeError("Set the Music3 RAW profile before initializing CUDA")
     os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
@@ -249,7 +250,7 @@ def main():
             if sys.argv[1:] == ["--check"]:
                 result = check(request)
             elif not sys.argv[1:]:
-                _configure_raw_worker(request.get("adapter"))
+                _configure_raw_worker(request.get("adapter"), strict=request.get("strict_music_vibe") is True)
                 result = render(request)
             else:
                 raise ValueError("Usage: music3-sample [--check]")

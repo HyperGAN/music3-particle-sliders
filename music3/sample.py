@@ -13,7 +13,7 @@ import zipfile
 
 import torch
 
-from .merge import MODEL, _install_raw_network, attach, is_cycle28
+from .merge import MODEL, _install_raw_network, attach, is_cycle28, released_network
 
 
 def _load_components(pipe, root, *, language_model=None):
@@ -79,17 +79,10 @@ def _raw_model(leaves, options):
 
 @contextmanager
 def _single_native(lm, path, identity):
-    from .lifecycle import _restore_host
-    from .native_binding import ParticleNetwork
-    restore = _restore_host(lm)
-    slider, metadata = ParticleNetwork.load(lm, path)
-    restore.claim()
-    try:
+    with released_network(lm, path) as (slider, metadata):
         if metadata.get("model_identity") not in (None, identity):
             raise ValueError("Music3 adapter and model identities differ")
         yield slider
-    finally:
-        restore()
 
 
 def _stage(root, device, block, *, lm=None):
@@ -117,7 +110,8 @@ def _semantic(root, device, artifact, options, scene, alpha, seconds):
             identity = dict(model_dir=str(root), hidden_size=host.config.hidden_size,
                             num_layers=host.config.num_hidden_layers)
             if is_cycle28(leaves[0][0]):
-                from .anima_v2 import open_slider
+                from .anima_v2 import open_slider, verify_assets
+                verify_assets(root)
                 from particle_sliders.anima_v2_audio import studio_rack
                 scale = stack.enter_context(studio_rack(leaves, lambda path: open_slider(path, host)))
                 stack.enter_context(scale(alpha))

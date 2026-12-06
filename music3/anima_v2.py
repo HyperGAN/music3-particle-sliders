@@ -34,9 +34,18 @@ def identity(model, dummy=False, seed=7):
     return result
 
 
+def verify_assets(root):
+    import hashlib
+    from .native_assets import LOCK
+    root = Path(root)
+    for name, entry in json.loads(LOCK.read_text())['files'].items():
+        with (root / name).open('rb') as stream:
+            if hashlib.file_digest(stream, 'sha256').hexdigest() != entry['sha256']:
+                raise ValueError('Music3 asset differs from the pinned revision: ' + name)
+
+
 def build(options):
     from transformers import AutoTokenizer, Qwen3Config, Qwen3ForCausalLM
-    from .native_assets import LOCK
     dummy, seed = options.get('dummy',False), options.get('seed',7)
     device = torch.device(options.get('device', 'cpu' if dummy else 'cuda:0'))
     torch.random.default_generator.manual_seed(seed)
@@ -51,12 +60,7 @@ def build(options):
         if device.type != 'cuda':
             raise ValueError('Native Music3 requires CUDA bfloat16')
         root = Path(options['model_dir'])
-        # Enforce the pinned LM and tokenizer weights for training and RAW rebuild.
-        import hashlib
-        for name, entry in json.loads(LOCK.read_text())['files'].items():
-            with (root / name).open('rb') as stream:
-                if hashlib.file_digest(stream, 'sha256').hexdigest() != entry['sha256']:
-                    raise ValueError('Music3 asset differs from the pinned revision: ' + name)
+        verify_assets(root)
         model = Qwen3ForCausalLM.from_pretrained(root/'language_model', local_files_only=True,
             torch_dtype=torch.bfloat16, attn_implementation='eager', use_safetensors=True)
         tokenizer = AutoTokenizer.from_pretrained(root/'tokenizer', local_files_only=True)

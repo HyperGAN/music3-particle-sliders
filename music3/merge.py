@@ -120,16 +120,44 @@ def _install_raw(session, packets, weights):
 
 
 @contextmanager
+def released_network(lm, path):
+    """Open a released rank-8 safetensors on either native runtime."""
+    from particle_sliders.native_lora import lora_target_plan
+    from particle_sliders.restoration import native_cleanup
+    restore = native_cleanup(lm)
+    targets = lora_target_plan(lm, TARGET_REPLACE, prefix="lora_te", delimiter="-", train_method="full")
+    previous = [(layer, vars(layer).get("forward")) for _, layer in targets]
+    with ExitStack() as stack:
+        stack.callback(restore)
+        network, record = ParticleNetwork.load(lm, path)
+        def remove():
+            for layer, old, owned in captured:
+                if layer.forward is not owned:
+                    raise RuntimeError("Music3 projection ownership changed during playback")
+                if old is None:
+                    vars(layer).pop("forward", None)
+                else:
+                    layer.forward = old
+        captured = [(layer, old, layer.forward) for layer, old in previous]
+        stack.callback(remove)
+        yield network, record
+
+
+@contextmanager
 def attach(lm, artifact, *, model_identity=None):
     """Bind a merged native-safetensors slider to an existing Music3 LM for semantic generation."""
-    from .lifecycle import _restore_host
     from particle_slider_merging.union import open_union
     with ExitStack() as stack:
         leaves = stack.enter_context(open_union(artifact, model=MODEL))
-        restore = _restore_host(lm)
-        slider, first_meta = ParticleNetwork.load(lm, leaves[0][0])
-        restore.claim()
-        stack.callback(restore)
+        if is_cycle28(leaves[0][0]):
+            from types import SimpleNamespace
+            from particle_sliders.anima_v2_audio import studio_rack
+            from .anima_v2 import open_slider, verify_assets
+            verify_assets(model_identity["model_dir"])
+            scale = stack.enter_context(studio_rack(leaves, lambda path: open_slider(path, lm)))
+            yield SimpleNamespace(scaled=scale)
+            return
+        slider, first_meta = stack.enter_context(released_network(lm, leaves[0][0]))
         if model_identity is not None and first_meta.get("model_identity") not in (None, model_identity):
             raise ValueError("Music3 host identity differs from source adapter")
         expected = slider.state_dict()
@@ -178,7 +206,7 @@ def open_merged(artifact, *, options=None, operation="response", **request):
     from particle_slider_merging.native import open_raw_union
     from particle_slider_merging.union import read_manifest
     cohort = read_manifest(artifact, model=MODEL)["cohort"]
-    if cohort.get("format") == FORMAT:
+    if cohort.get("format") in (FORMAT, "particle-sliders/audio-cycle28-raw-v1"):
         return _open_native(Path(artifact), options or {}, operation, request)
     return open_raw_union(artifact, model=MODEL, backend_names=BACKENDS,
                           install=_install_raw, options=options, operation=operation, **request)

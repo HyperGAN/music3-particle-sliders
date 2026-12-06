@@ -34,8 +34,8 @@ def test_particle_card_has_two_unipolar_rows():
 
 
 def test_response_example_uses_the_current_backend_and_source():
-    from music3.lifecycle import BACKEND
-    from particle_sliders.engine import PG_SOURCE_PROFILE
+    from music3.anima_v2 import BACKEND
+    from particle_sliders.anima_v2 import PG_SOURCE_PROFILE
     from particle_sliders.lifecycle import SessionConfig
 
     raw = json.loads((ROOT / "examples/music3-response.json").read_text())

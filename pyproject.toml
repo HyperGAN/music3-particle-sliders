@@ -8,7 +8,7 @@ version = "0.3.1"
 description = "Music3 native AR numerical response sessions; PG0.16.0 response cohort"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = ["particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@317e0c1c1a234db5d440ab3fad97f50b62e0a04b#subdirectory=packages/particle-sliders-core"]
+dependencies = ["particlegan==0.16.2", "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@12a9a00bdc5ce2149b2bf77a4ac2e1f7dd83a07f#subdirectory=packages/particle-sliders-core"]
 
 [project.optional-dependencies]
 merge = ["particle-slider-merging @ git+https://github.com/HyperGAN/particle-sliders.git@70d98a31177c440e23497ae988e235cc502def20#subdirectory=packages/particle-slider-merging"]
@@ -24,9 +24,11 @@ minimax-music3 = "music3.merge:merge"
 music3 = "music3.merge:merge"
 
 [project.entry-points."particle_sliders.response_backends"]
+music3-anima-v2 = "music3.anima_v2:BACKEND"
 music3 = "music3.lifecycle:BACKEND"
 
 [project.entry-points."particle_sliders.inference_backends"]
+music3-anima-v2 = "music3.anima_v2:INFERENCE"
 music3 = "music3.lifecycle:INFERENCE"
 
 [tool.setuptools.packages.find]

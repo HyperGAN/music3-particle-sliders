@@ -16,6 +16,13 @@ MODEL = "minimax-music3"
 BACKENDS = ("music3",)
 
 
+def is_cycle28(path):
+    if zipfile.is_zipfile(path):
+        return False
+    with safe_open(str(path), framework="pt", device="cpu") as f:
+        return "audio_slider" in (f.metadata() or {})
+
+
 def _native_file(path):
     """Read all native leaves and derive the same projection schema used by ParticleNetwork.load."""
     with safe_open(str(path), framework="pt", device="cpu") as handle:
@@ -59,6 +66,10 @@ def _identity(path, model):
     if zipfile.is_zipfile(path):
         from particle_slider_merging.native import raw_identity
         return raw_identity(path, BACKENDS)
+    if is_cycle28(path):
+        from particle_sliders.anima_v2_audio import read_record
+        record = read_record(path)
+        return {key: record[key] for key in ("format", "base", "model", "targets", "formulation")}
     return _native_file(path)[1]
 
 

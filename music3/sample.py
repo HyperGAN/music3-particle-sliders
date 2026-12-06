@@ -13,7 +13,7 @@ import zipfile
 
 import torch
 
-from .merge import MODEL, _install_raw_network, attach
+from .merge import MODEL, _install_raw_network, attach, is_cycle28
 
 
 def _load_components(pipe, root, *, language_model=None):
@@ -38,6 +38,15 @@ def _raw_model(leaves, options):
     from particle_sliders.engine import _validate_module
     from particle_sliders.inference import InferenceSpec, native_identity
     from particle_slider_merging.native import _raw_packet
+    from particle_sliders.inference import read_inference, open_inference
+    if read_inference(leaves[0][0])["specification"]["backend"] == "music3-anima-v2":
+        from .anima_v2 import INFERENCE
+        if len(leaves) != 1 or leaves[0][1] != 1:
+            raise ValueError("Merged Music3 v2 RAW archives require a fitted safetensors export")
+        with open_inference(leaves[0][0], options=options, backend=INFERENCE, operation="response") as session:
+            native = session.binding.audio_native
+            yield native.model, native.network
+        return
     from . import lifecycle
 
     packets = [_raw_packet(path, ("music3",)) for path, _ in leaves]
@@ -107,7 +116,12 @@ def _semantic(root, device, artifact, options, scene, alpha, seconds):
             host = pipe.language_model
             identity = dict(model_dir=str(root), hidden_size=host.config.hidden_size,
                             num_layers=host.config.num_hidden_layers)
-            if is_union(artifact):
+            if is_cycle28(leaves[0][0]):
+                from .anima_v2 import open_slider
+                from particle_sliders.anima_v2_audio import studio_rack
+                scale = stack.enter_context(studio_rack(leaves, lambda path: open_slider(path, host)))
+                stack.enter_context(scale(alpha))
+            elif is_union(artifact):
                 network = stack.enter_context(attach(host, artifact, model_identity=identity))
             else:
                 network = stack.enter_context(_single_native(host, artifact, identity))

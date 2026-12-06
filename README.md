@@ -2,10 +2,7 @@
 
 **Calculated memory:** Native BF16 LM response training: **32 GiB GPU / 32 GiB host** for batch 2,256 tokens; hidden-response inference **22 GiB GPU**. Studio uses the separate `music3-sample` command for finished audio. [Full memory ledger and limits](MEMORY.md). These are planning estimates, not measured peaks.
 
-The current root package uses shared **core0.16.0 / ParticleGAN0.16.0**
-at immutable source `317e0c1c1a234db5d440ab3fad97f50b62e0a04b` (Python 3.11+, PyTorch 2.13+).
-Fresh training defaults to ParticleGAN's stock Unified v17 recipe.
-Use the installed numerical-response lifecycle for train/resume/export/inference:
+Fresh Studio audio fits and the installable `music3-anima-v2` backend use ParticleGAN 0.16.2, cycle28 on all 36 decoder layers' Q/K/V/O projections, and the paired-form critic on the 4096-wide native audio-start hidden state. The trainable bank is 256×4, adapter rank is 16, and paired noise sigma is 0.15. The CPU fixture exercises RAW inference and exact FULL continuation.
 
 ```sh
 python -m pip install '.[response-fixture,test]'
@@ -13,13 +10,15 @@ particle-slider train --interface response --config examples/music3-response.jso
   --out new-response-run --export-format both --selection raw
 ```
 
+The versioned `music3` backend and its original PG 0.16.0 source lock are documented below for archived sessions.
+
 Set `ema_decay` to `null` in JSON (`None` in Python). Train, evaluate, export
 and infer with raw current weights; do not add EMA or checkpoint averaging.
 
 See [current usage and exact source checks](NATIVE-CONTINUOUS.md),
 [installation cohorts](INSTALL-COHORTS.md), and
 [publication and qualification status](PUBLICATION-STATUS.md).
-The example is a small random Qwen3 CPU fixture on the official release.
+The example uses a small random Qwen3 CPU fixture.
 The [native source candidate](NATIVE-CONTINUOUS.md) uses the 0.16.0 release
 with the continuous input domain and a strict BF16 eager profile for the
 4096-wide Music3 state. Earlier native updates, exact continuation and public RAW

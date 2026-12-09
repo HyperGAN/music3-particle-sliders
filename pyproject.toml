@@ -5,16 +5,16 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "music3-particle-sliders"
 version = "0.4.0"
-description = "Music3 native AR numerical response sessions; PG0.16.0 response cohort"
+description = "Music3 native audio-start response and routed particle sliders"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = ["particlegan==0.16.2", "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@8b5bdc5fa12877ebf9cf4a87b2dbb8f7c60c4c03#subdirectory=packages/particle-sliders-core"]
+dependencies = ["particlegan==0.17.0", "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@123a1c9f7d37f85d3098b4735a225f8c3a0e6a26#subdirectory=packages/particle-sliders-core"]
 
 [project.optional-dependencies]
-vibe = ["particle-sliders-vibe @ git+https://github.com/HyperGAN/particle-sliders.git@5caa286f56930b87bf1c0388332eef9606ddfa19#subdirectory=packages/particle-sliders-vibe", "psutil>=5.9"]
+vibe = ["particle-sliders-vibe @ git+https://github.com/HyperGAN/particle-sliders.git@c26049ec4531f12ab84e59520372dac684d16800#subdirectory=packages/particle-sliders-vibe", "psutil>=5.9"]
 merge = ["particle-slider-merging @ git+https://github.com/HyperGAN/particle-sliders.git@70d98a31177c440e23497ae988e235cc502def20#subdirectory=packages/particle-slider-merging"]
 response-fixture = ["transformers==5.15.0"]
-native-source = ["torch==2.13.0", "transformers==5.15.0", "huggingface-hub==1.27.0", "safetensors==0.8.0", "numpy==2.2.6", "tokenizers==0.22.2", "diffusers @ git+https://github.com/huggingface/diffusers.git@d5baa4fb548294f47dbca49890abd4b291204c60"]
+native-source = ["torch==2.13.0", "transformers==5.15.0", "huggingface-hub==1.27.0", "safetensors==0.8.0", "numpy==2.2.6", "tokenizers==0.22.2", "accelerate==1.16.0", "diffusers @ git+https://github.com/huggingface/diffusers.git@d5baa4fb548294f47dbca49890abd4b291204c60"]
 test = ["pytest>=8", "particle-slider-merging @ git+https://github.com/HyperGAN/particle-sliders.git@70d98a31177c440e23497ae988e235cc502def20#subdirectory=packages/particle-slider-merging"]
 
 [project.scripts]

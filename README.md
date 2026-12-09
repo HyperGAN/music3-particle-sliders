@@ -2,7 +2,7 @@
 
 **Calculated memory:** Native BF16 LM response training: **32 GiB GPU / 32 GiB host** for batch 2,256 tokens; hidden-response inference **22 GiB GPU**. Studio uses the separate `music3-sample` command for finished audio. [Full memory ledger and limits](MEMORY.md). These are planning estimates, not measured peaks.
 
-Fresh Studio audio fits and the installable `music3-anima-v2` backend use ParticleGAN 0.16.2, cycle28 on all 36 decoder layers' Q/K/V/O projections, and the paired-form critic on the 4096-wide native audio-start hidden state. The trainable bank is 256×4, adapter rank is 16, and paired noise sigma is 0.15. A two-update pretrained check resumed from FULL at step one. Reopening RAW reproduced both strengths exactly on the native audio-start state and measured an edit L2 of 2.2122. Listening and held-out transition ranking remain unmeasured. [Pretrained proof](docs/receipts/anima-v2-native.json)
+Fresh Studio audio fits and the installable `music3-anima-v2` backend use ParticleGAN 0.17.0 with `unified_v17`, cycle28 on all 36 decoder layers' Q/K/V/O projections, and the paired-form critic on the 4096-wide native audio-start hidden state. The trainable bank is 256×4, adapter rank is 16, and paired noise sigma is 0.15. In the preceding 0.16.2 cohort, a two-update pretrained check resumed from FULL at step one. Reopening RAW reproduced both strengths exactly on the native audio-start state and measured an edit L2 of 2.2122. Listening and held-out transition ranking remain unmeasured. [Pretrained proof](docs/receipts/anima-v2-native.json)
 
 ```sh
 python -m pip install '.[response-fixture,test]'

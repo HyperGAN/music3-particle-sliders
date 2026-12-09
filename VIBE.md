@@ -1,12 +1,11 @@
 # Train Music3 from a vibe
 
-Use the pinned Music3 Torch 2.13.0+cu126 environment with the original staged
-model, including its qualification manifest, semantic generator, transformer and
-vocoder. Install the music vibe and playback extras in that environment.
-[Native runtime and assets](native-torch213/README.md)
+Use a Music3 Torch 2.13.0 CUDA environment with the original staged model,
+including its qualification manifest, semantic generator, transformer and
+vocoder. Install the current product with its Vibe and playback extras.
 
 ```sh
-python -m pip install './native-torch213[merge,vibe]'
+python -m pip install '.[merge,vibe,native-source]'
 ```
 
 Save the local runtime options as `music3.json`. Point `model_dir` at the approved

@@ -1,19 +1,24 @@
 # Installation cohorts
 
-Install this checkout in a fresh Python 3.11 or later environment. It pins core
-0.16.0 at `317e0c1c1a234db5d440ab3fad97f50b62e0a04b`, ParticleGAN 0.16.0
-and PyTorch 2.13 or newer.
+Install this checkout in a fresh Python 3.11 or later environment for the
+`music3-anima-v2` backend. It pins ParticleGAN 0.17.0 and shared core. The
+paired game uses the `unified_v17` recipe.
 
 ```sh
 python -m pip install '.[response-fixture,test]'
 ```
 
-Native AR responses use the explicit continuous penalty domain. Read [current native setup](NATIVE-CONTINUOUS.md).
+Native AR responses use the continuous penalty domain. See the
+[current response example](examples/music3-response.json) and
+[Vibe installation](VIBE.md).
 
-The [Torch 2.13.0+cu126 package](native-torch213/README.md) pins the CUDA wheel
-and provides an offline check for the staged model.
+The [historical Torch 2.13.0+cu126 package](native-torch213/README.md) pins
+ParticleGAN 0.16.0 and provides an offline check for the staged model. The
+[original native setup](NATIVE-CONTINUOUS.md) describes that response cohort.
 
-Replay older FULL/RAW artifacts from the matching product revision and environment.
+Replay source-bound FULL and response RAW packets from the matching product
+revision and environment. For the paired 0.16.2 cohort, use the
+[original paired release](https://github.com/HyperGAN/music3-particle-sliders/tree/80d06918551732b75e337013ca44d1859087e52c).
 For the previous response cohort, use [Music3 0.3.0 with ParticleGAN 0.11.1](https://github.com/HyperGAN/music3-particle-sliders/blob/3605caf34ebed0d7ee67c52e10bde365fb3d05ab/INSTALL-COHORTS.md).
 The [earlier installation guide](https://github.com/HyperGAN/music3-particle-sliders/blob/f23889b4fafd6a63efaff2ceeb7fc4c312f9f5d6/INSTALL-COHORTS.md)
 records the source and dependency pins for prior artifacts.

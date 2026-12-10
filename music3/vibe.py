@@ -21,11 +21,11 @@ def host(options, *, check=False):
     from particle_sliders_vibe.music_native import NativeMusicHost, check_native_sampler
     from .sample import MODEL, _configure_raw_worker
 
-    from particle_sliders import anima_v2, joint2
+    from particle_sliders.paired_profiles import ARCHIVED, FRESH
 
     # Fresh fits train the joint2 winner; the archived cycle28 profile stays selectable.
-    profile = options.get("formulation", joint2.PROFILE)
-    backends = {joint2.PROFILE: "music3-joint2", anima_v2.PROFILE: "music3-anima-v2"}
+    profile = options.get("formulation", FRESH)
+    backends = {FRESH: "music3-joint2", ARCHIVED: "music3-anima-v2"}
     if profile is not None and profile not in backends:
         raise ValueError("Unknown native audio formulation")
     rates = {"lr", "d_lr_mult", "prior_lr_mult", "preset"}
@@ -43,7 +43,7 @@ def host(options, *, check=False):
 
     if profile:
         from particle_sliders import anima_v2_audio, joint2_audio
-        audio = joint2_audio if profile == joint2.PROFILE else anima_v2_audio
+        audio = joint2_audio if profile == FRESH else anima_v2_audio
         fit.pop("native_numerical_profile")
         fit.update(formulation=profile, pg_source_profile=audio.SOURCE)
         audio.validate(fit)

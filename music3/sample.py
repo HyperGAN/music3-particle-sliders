@@ -13,7 +13,7 @@ import zipfile
 
 import torch
 
-from .merge import MODEL, _install_raw_network, attach, is_cycle28, released_network
+from .merge import MODEL, _install_raw_network, attach, is_cycle28, open_paired, released_network
 
 
 def _load_components(pipe, root, *, language_model=None):
@@ -39,8 +39,12 @@ def _raw_model(leaves, options):
     from particle_sliders.inference import InferenceSpec, native_identity
     from particle_slider_merging.native import _raw_packet
     from particle_sliders.inference import read_inference, open_inference
-    if read_inference(leaves[0][0])["specification"]["backend"] == "music3-anima-v2":
-        from .anima_v2 import INFERENCE
+    backend = read_inference(leaves[0][0])["specification"]["backend"]
+    if backend in ("music3-joint2", "music3-anima-v2"):
+        if backend == "music3-joint2":
+            from .joint2 import INFERENCE
+        else:
+            from .anima_v2 import INFERENCE
         if len(leaves) != 1 or leaves[0][1] != 1:
             raise ValueError("Merged Music3 v2 RAW archives require a fitted safetensors export")
         with open_inference(leaves[0][0], options=options, backend=INFERENCE, operation="response") as session:
@@ -110,10 +114,10 @@ def _semantic(root, device, artifact, options, scene, alpha, seconds):
             identity = dict(model_dir=str(root), hidden_size=host.config.hidden_size,
                             num_layers=host.config.num_hidden_layers)
             if is_cycle28(leaves[0][0]):
-                from .anima_v2 import open_slider, verify_assets
+                from .joint2 import verify_assets
                 verify_assets(root)
-                from particle_sliders.anima_v2_audio import studio_rack
-                scale = stack.enter_context(studio_rack(leaves, lambda path: open_slider(path, host)))
+                from particle_sliders.joint2_audio import studio_rack
+                scale = stack.enter_context(studio_rack(leaves, lambda path: open_paired(path, host)))
                 stack.enter_context(scale(alpha))
             elif is_union(artifact):
                 network = stack.enter_context(attach(host, artifact, model_identity=identity))

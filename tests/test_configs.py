@@ -34,8 +34,8 @@ def test_particle_card_has_two_unipolar_rows():
 
 
 def test_response_example_uses_the_current_backend_and_source():
-    from music3.anima_v2 import BACKEND
-    from particle_sliders.anima_v2 import PG_SOURCE_PROFILE
+    from music3.joint2 import BACKEND
+    from particle_sliders.joint2 import PG_SOURCE_PROFILE, PROFILE
     from particle_sliders.lifecycle import SessionConfig
 
     raw = json.loads((ROOT / "examples/music3-response.json").read_text())
@@ -43,6 +43,7 @@ def test_response_example_uses_the_current_backend_and_source():
     assert config.backend == BACKEND.name
     assert config.options["pg_source_profile"] == PG_SOURCE_PROFILE
     assert config.options["ema_decay"] is None
+    assert config.options["formulation"] == PROFILE
 
 
 def test_sample_cards_match_the_september_release():

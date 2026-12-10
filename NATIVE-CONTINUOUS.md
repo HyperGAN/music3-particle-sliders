@@ -1,5 +1,7 @@
 # Native continuous Music3 — published PG0.16.0
 
+> Note: this page describes the routed `music3` response backend. Fresh fits now use `particle-joint2-r16-v1` through the `music3-joint2` backend; see the [README](README.md).
+
 ## Completed native response measurement
 
 The source-qualified native update/resume/public RAW proof remains retained.

@@ -1,5 +1,7 @@
 # Music3 response formulation
 
+> Note: this page describes the routed `music3` response backend. Fresh fits now use `particle-joint2-r16-v1` through the `music3-joint2` backend; see the [README](README.md).
+
 Music3 supplies matched neutral and positive token histories to the installed
 shared response lifecycle. The frozen positive final-token hidden state is the
 teacher. The student uses the matched neutral history with the routed slider

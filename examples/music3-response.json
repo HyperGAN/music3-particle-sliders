@@ -1,6 +1,6 @@
 {
-  "backend": "music3-anima-v2",
-  "cohort": "music3-anima-v2-fresh-cpu",
+  "backend": "music3-joint2",
+  "cohort": "music3-joint2-fresh-cpu",
   "options": {
     "dummy": true,
     "steps": 4,
@@ -10,7 +10,7 @@
     "checkpointing": true,
     "pg_source_profile": "release-0.17.0",
     "penalty_input_domain": "continuous",
-    "formulation": "anima-2b-v2",
+    "formulation": "particle-joint2-r16-v1",
     "rows": [
       {
         "neutral_ids": [

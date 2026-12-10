@@ -1,4 +1,8 @@
-"""Current Music3 audio slider on the frozen Qwen3 audio-start prefill."""
+"""Archived Music3 cycle28 (anima-2b-v2) audio slider on the frozen Qwen3 audio-start prefill.
+
+Fresh fits use ``music3.joint2``; this backend keeps published cycle28 RAWs
+and FULL packets replaying.
+"""
 import json
 from pathlib import Path
 
@@ -44,7 +48,7 @@ def verify_assets(root):
                 raise ValueError('Music3 asset differs from the pinned revision: ' + name)
 
 
-def build(options):
+def build(options, audio=audio):
     from transformers import AutoTokenizer, Qwen3Config, Qwen3ForCausalLM
     dummy, seed = options.get('dummy',False), options.get('seed',7)
     device = torch.device(options.get('device', 'cpu' if dummy else 'cuda:0'))
@@ -82,7 +86,7 @@ def prepare_rows(native, options):
             tokens = []
             for key in ('neutral','positive'):
                 ids, mask = tokenize_text(native.tokenizer, assemble_text(row[key], row['lyrics']), native.model.device)
-                assert_audio_start(ids,mask,native.tokenizer,where='Music3 anima-2b-v2')
+                assert_audio_start(ids,mask,native.tokenizer,where='Music3 paired prefill')
                 tokens.append(tuple(ids[0][mask[0].bool()].tolist()))
             neutral,positive = tokens
         history = tuple(row.get('history_ids', ()))

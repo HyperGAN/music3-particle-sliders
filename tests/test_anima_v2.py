@@ -1,4 +1,4 @@
-"""The native audio profile, FULL continuation and both RAW exports agree."""
+"""The archived cycle28 audio profile: FULL continuation and both RAW exports still agree."""
 import torch
 
 from particle_sliders import anima_v2_audio as audio

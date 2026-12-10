@@ -1,8 +1,10 @@
 # Installation cohorts
 
 Install this checkout in a fresh Python 3.11 or later environment for the
-`music3-anima-v2` backend. It pins ParticleGAN 0.17.0 and shared core. The
-paired game uses the `unified_v17` recipe.
+`music3-joint2` backend. It pins ParticleGAN 0.17.0 and shared core 0.17.0
+(`81cd83fc`). The paired game trains `particle-joint2-r16-v1` with the
+`unified_v17` recipe. The same install still replays archived cycle28 RAWs and
+FULL packets through the `music3-anima-v2` backend.
 
 ```sh
 python -m pip install '.[response-fixture,test]'

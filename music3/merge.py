@@ -17,10 +17,29 @@ BACKENDS = ("music3",)
 
 
 def is_cycle28(path):
+    """True for a paired audio RAW: the current joint2 format or an archived cycle28 one."""
     if zipfile.is_zipfile(path):
         return False
     with safe_open(str(path), framework="pt", device="cpu") as f:
         return "audio_slider" in (f.metadata() or {})
+
+
+def paired_profile(path):
+    """(core audio module, Music3 host module) that own a paired audio RAW, chosen by its recorded format."""
+    from particle_sliders import anima_v2_audio, joint2_audio
+    with safe_open(str(path), framework="pt", device="cpu") as f:
+        fmt = json.loads((f.metadata() or {})["audio_slider"]).get("format")
+    if fmt == joint2_audio.FORMAT:
+        from . import joint2 as host
+        return joint2_audio, host
+    if fmt == anima_v2_audio.FORMAT:
+        from . import anima_v2 as host
+        return anima_v2_audio, host
+    raise ValueError("Unsupported Music3 paired audio RAW format")
+
+
+def open_paired(path, model):
+    return paired_profile(path)[1].open_slider(path, model)
 
 
 def _native_file(path):
@@ -67,8 +86,7 @@ def _identity(path, model):
         from particle_slider_merging.native import raw_identity
         return raw_identity(path, BACKENDS)
     if is_cycle28(path):
-        from particle_sliders.anima_v2_audio import read_record
-        record = read_record(path)
+        record = paired_profile(path)[0].read_record(path)
         return {key: record[key] for key in ("format", "base", "model", "targets", "formulation")}
     return _native_file(path)[1]
 
@@ -151,10 +169,10 @@ def attach(lm, artifact, *, model_identity=None):
         leaves = stack.enter_context(open_union(artifact, model=MODEL))
         if is_cycle28(leaves[0][0]):
             from types import SimpleNamespace
-            from particle_sliders.anima_v2_audio import studio_rack
-            from .anima_v2 import open_slider, verify_assets
+            from particle_sliders.joint2_audio import studio_rack
+            from .joint2 import verify_assets
             verify_assets(model_identity["model_dir"])
-            scale = stack.enter_context(studio_rack(leaves, lambda path: open_slider(path, lm)))
+            scale = stack.enter_context(studio_rack(leaves, lambda path: open_paired(path, lm)))
             yield SimpleNamespace(scaled=scale)
             return
         slider, first_meta = stack.enter_context(released_network(lm, leaves[0][0]))
@@ -206,7 +224,7 @@ def open_merged(artifact, *, options=None, operation="response", **request):
     from particle_slider_merging.native import open_raw_union
     from particle_slider_merging.union import read_manifest
     cohort = read_manifest(artifact, model=MODEL)["cohort"]
-    if cohort.get("format") in (FORMAT, "particle-sliders/audio-cycle28-raw-v1"):
+    if cohort.get("format") in (FORMAT, "particle-sliders/audio-joint2-raw-v1", "particle-sliders/audio-cycle28-raw-v1"):
         return _open_native(Path(artifact), options or {}, operation, request)
     return open_raw_union(artifact, model=MODEL, backend_names=BACKENDS,
                           install=_install_raw, options=options, operation=operation, **request)

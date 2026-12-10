@@ -21,8 +21,12 @@ def host(options, *, check=False):
     from particle_sliders_vibe.music_native import NativeMusicHost, check_native_sampler
     from .sample import MODEL, _configure_raw_worker
 
-    profile = options.get("formulation", "anima-2b-v2")
-    if profile not in (None, "anima-2b-v2"):
+    from particle_sliders import anima_v2, joint2
+
+    # Fresh fits train the joint2 winner; the archived cycle28 profile stays selectable.
+    profile = options.get("formulation", joint2.PROFILE)
+    backends = {joint2.PROFILE: "music3-joint2", anima_v2.PROFILE: "music3-anima-v2"}
+    if profile is not None and profile not in backends:
         raise ValueError("Unknown native audio formulation")
     rates = {"lr", "d_lr_mult", "prior_lr_mult", "preset"}
     if set(options) - {"model_dir", "device", "manifest", "manifest_sha256"} - rates - {"formulation"}:
@@ -38,10 +42,11 @@ def host(options, *, check=False):
                checkpointing=True, **{key: options[key] for key in rates if key in options})
 
     if profile:
-        from particle_sliders import anima_v2_audio
+        from particle_sliders import anima_v2_audio, joint2_audio
+        audio = joint2_audio if profile == joint2.PROFILE else anima_v2_audio
         fit.pop("native_numerical_profile")
-        fit.update(formulation=profile, pg_source_profile=anima_v2_audio.SOURCE)
-        anima_v2_audio.validate(fit)
+        fit.update(formulation=profile, pg_source_profile=audio.SOURCE)
+        audio.validate(fit)
 
     def configure():
         _configure_raw_worker(None, strict=True)
@@ -63,5 +68,5 @@ def host(options, *, check=False):
                     asset_lock_sha256=file_digest(assets.LOCK), acoustic_sha256=digest(acoustic),
                     sampler_sha256=file_digest(Path(__file__).with_name("sample.py")),
                     response="native_audio_start_prefill")
-    return NativeMusicHost(MODEL, "music3-anima-v2" if profile else "music3", "music3.sample", sample, fit, identity,
+    return NativeMusicHost(MODEL, backends[profile] if profile else "music3", "music3.sample", sample, fit, identity,
                            configure, teacher_rows)

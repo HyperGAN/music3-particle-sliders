@@ -223,8 +223,9 @@ def _open_native(artifact, options, operation, request):
 def open_merged(artifact, *, options=None, operation="response", **request):
     from particle_slider_merging.native import open_raw_union
     from particle_slider_merging.union import read_manifest
+    from particle_sliders import anima_v2_audio, joint2_audio
     cohort = read_manifest(artifact, model=MODEL)["cohort"]
-    if cohort.get("format") in (FORMAT, "particle-sliders/audio-joint2-raw-v1", "particle-sliders/audio-cycle28-raw-v1"):
+    if cohort.get("format") in (FORMAT, joint2_audio.FORMAT, anima_v2_audio.FORMAT):
         return _open_native(Path(artifact), options or {}, operation, request)
     return open_raw_union(artifact, model=MODEL, backend_names=BACKENDS,
                           install=_install_raw, options=options, operation=operation, **request)

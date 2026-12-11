@@ -2,7 +2,7 @@
 
 This Linux x86-64 / CPython 3.12 wheel installs the Music3 AR backend with the
 official hash-pinned Torch 2.13.0+cu126 archive. It uses ParticleGAN 0.17.0,
-core 0.17.0 (`0f72a7fd`), the pinned caption packer, and the approved MiniMaxAI/MiniMax-Music3
+core 0.17.0 (`d19d5736`), the pinned caption packer, and the approved MiniMaxAI/MiniMax-Music3
 revision. Fresh training defaults to Unified v17.
 
 Build and install from the checkout in a fresh environment.

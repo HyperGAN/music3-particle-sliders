@@ -2,7 +2,7 @@
 
 Install this checkout in a fresh Python 3.11 or later environment for the
 `music3-joint2` backend. It pins ParticleGAN 0.17.0 and shared core 0.17.0
-(`0f72a7fd`). The paired game trains `particle-joint2-r16-v1` with the
+(`d19d5736`). The paired game trains `particle-joint2-r16-v1` with the
 `unified_v17` recipe. The same install still replays archived cycle28 RAWs
 through the `music3-anima-v2` backend. An archived FULL packet resumes with the
 product revision that wrote it, because its signature hashes those source files.

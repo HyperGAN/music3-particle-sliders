@@ -27,10 +27,13 @@ def test_actual_rates_and_exact_resume(tmp_path):
     config=configuration(tmp_path,lr=2e-5,d_lr_mult=3,prior_lr_mult=4)
     with open_response(config) as full:
         game=full.game
-        from particlegan.recipes import DEFAULT_RECIPE, get_recipe
-        assert DEFAULT_RECIPE == 'unified_v17'
+        # ParticleGAN 0.17.0's DEFAULT_RECIPE is unified_v19; Music3 keeps its
+        # stock unified_v17 preset.
+        from particlegan.recipes import get_recipe
+        from music3.lifecycle import DEFAULT_PRESET
+        assert DEFAULT_PRESET == 'unified_v17'
         assert game.recipe == get_recipe(
-            DEFAULT_RECIPE, batch_size=2, total_steps=4, num_particles=128, z_dim=4,
+            DEFAULT_PRESET, batch_size=2, total_steps=4, num_particles=128, z_dim=4,
             lr=2e-5, d_lr_mult=3, prior_lr_mult=4)
         assert full.ema.values is None
         assert (game.recipe.lr,game.recipe.d_lr_mult,game.recipe.prior_lr_mult)==(2e-5,3,4)

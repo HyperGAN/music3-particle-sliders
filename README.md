@@ -10,7 +10,7 @@ particle-slider train --interface response --config examples/music3-response.jso
   --out new-response-run --export-format both --selection raw
 ```
 
-The versioned `music3` backend and its original PG 0.16.0 source lock are documented below for archived sessions.
+The versioned `music3` backend now verifies the same core 0.17.0 / ParticleGAN 0.17.0 source lock; sessions it recorded under PG 0.16.0 replay from the product revision that wrote them.
 
 Set `ema_decay` to `null` in JSON (`None` in Python). Train, evaluate, export
 and infer with raw current weights; do not add EMA or checkpoint averaging.
@@ -19,7 +19,7 @@ See [current usage and exact source checks](NATIVE-CONTINUOUS.md),
 [installation cohorts](INSTALL-COHORTS.md), and
 [publication and qualification status](PUBLICATION-STATUS.md).
 The example uses a small random Qwen3 CPU fixture.
-The [native source candidate](NATIVE-CONTINUOUS.md) uses the 0.16.0 release
+The [native source candidate](NATIVE-CONTINUOUS.md) uses the 0.17.0 release
 with the continuous input domain and a strict BF16 eager profile for the
 4096-wide Music3 state. Earlier native updates, exact continuation and public RAW
 response replay were verified in the archived runtime. The completed

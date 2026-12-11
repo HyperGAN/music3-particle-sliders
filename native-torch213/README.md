@@ -1,8 +1,8 @@
 # Music3 native Torch 2.13 qualification profile
 
 This Linux x86-64 / CPython 3.12 wheel installs the Music3 AR backend with the
-official hash-pinned Torch 2.13.0+cu126 archive. It uses ParticleGAN 0.16.0,
-core 0.16.0, the pinned caption packer, and the approved MiniMaxAI/MiniMax-Music3
+official hash-pinned Torch 2.13.0+cu126 archive. It uses ParticleGAN 0.17.0,
+core 0.17.0 (`0f72a7fd`), the pinned caption packer, and the approved MiniMaxAI/MiniMax-Music3
 revision. Fresh training defaults to Unified v17.
 
 Build and install from the checkout in a fresh environment.
@@ -33,7 +33,7 @@ identical on both tested builds. The final SHA-256 was
 
 For a fresh native qualification use
 `music3-bf16-eager-strict-engine-torch213-cu126-v1` with the documented
-`release-0.16.0` / `continuous` pair. Use the original product revision and
+`release-0.17.0` / `continuous` pair. Use the original product revision and
 profile to resume an original checkpoint. Before promoting this candidate for
 pretrained work, the accelerator maintainer must schedule a free GPU, apply
 a current resource guardian and the strict numerical policy, validate the full frozen checkpoint,

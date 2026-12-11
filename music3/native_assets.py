@@ -12,7 +12,7 @@ import os
 from pathlib import Path
 
 PROFILE='music3-bf16-eager-strict-engine-torch213-cu126-v1'
-PG_PROFILE='release-0.16.0'
+PG_PROFILE='release-0.17.0'
 MODEL_REVISION='bd348f9c49ea3c1b39f33ace3436f8fad435f24e'
 DIFFUSERS_COMMIT='d5baa4fb548294f47dbca49890abd4b291204c60'
 LOCK=Path(__file__).with_name('native-assets.lock.json')

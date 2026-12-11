@@ -16,7 +16,7 @@ Native AR responses use the continuous penalty domain. See the
 [Vibe installation](VIBE.md).
 
 The [historical Torch 2.13.0+cu126 package](native-torch213/README.md) pins
-ParticleGAN 0.16.0 and provides an offline check for the staged model. The
+ParticleGAN 0.17.0 and core 0.17.0 and provides an offline check for the staged model. The
 [original native setup](NATIVE-CONTINUOUS.md) describes that response cohort.
 
 Replay source-bound FULL and response RAW packets from the matching product

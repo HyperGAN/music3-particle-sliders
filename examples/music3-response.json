@@ -8,7 +8,7 @@
     "seed": 7,
     "ema_decay": null,
     "checkpointing": true,
-    "pg_source_profile": "release-0.17.0",
+    "pg_source_profile": "release-0.18.0",
     "penalty_input_domain": "continuous",
     "formulation": "particle-joint2-r16-v1",
     "rows": [

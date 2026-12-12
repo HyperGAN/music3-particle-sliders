@@ -27,11 +27,10 @@ def test_actual_rates_and_exact_resume(tmp_path):
     config=configuration(tmp_path,lr=2e-5,d_lr_mult=3,prior_lr_mult=4)
     with open_response(config) as full:
         game=full.game
-        # ParticleGAN 0.17.0's DEFAULT_RECIPE is unified_v19; Music3 keeps its
-        # stock unified_v17 preset.
+        # Music3 uses the published v20 recipe with product rate overrides.
         from particlegan.recipes import get_recipe
         from music3.lifecycle import DEFAULT_PRESET
-        assert DEFAULT_PRESET == 'unified_v17'
+        assert DEFAULT_PRESET == 'unified_v20'
         assert game.recipe == get_recipe(
             DEFAULT_PRESET, batch_size=2, total_steps=4, num_particles=128, z_dim=4,
             lr=2e-5, d_lr_mult=3, prior_lr_mult=4)

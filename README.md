@@ -2,7 +2,7 @@
 
 **Calculated memory:** Native BF16 LM response training: **32 GiB GPU / 32 GiB host** for batch 2,256 tokens; hidden-response inference **22 GiB GPU**. Studio uses the separate `music3-sample` command for finished audio. [Full memory ledger and limits](MEMORY.md). These are planning estimates, not measured peaks.
 
-Fresh Studio audio fits and the installable `music3-joint2` backend use the `particle-joint2-r16-v1` formulation, the current leaderboard winner, on core 0.17.0 and ParticleGAN 0.17.0 with `unified_v17`. Every Q/K/V/O projection of all 36 decoder layers gets a shared-net rank-16 branch (alpha 8, zero-initialized up) with its own router into one shared 256×4 bank and one shared width-384 mixing net. The joint2 critic reads each [candidate, target, neutral] triplet of the 4096-wide native audio-start hidden state and scores `0.5 * (J(c, t, n) - J(t, c, n))`, so the target itself scores exactly zero; paired noise sigma is 0.15. Archived cycle28 RAWs still load through the `music3-anima-v2` backend; an archived FULL packet resumes with the product revision that wrote it (RAW loading is unchanged). In the preceding 0.16.2 cycle28 cohort (it predates the joint2 port), a two-update pretrained check resumed from FULL at step one. Reopening RAW reproduced both strengths exactly on the native audio-start state and measured an edit L2 of 2.2122. Listening and held-out transition ranking remain unmeasured. [Pretrained proof](docs/receipts/anima-v2-native.json)
+Fresh Studio audio fits and the installable `music3-joint2` backend use the `particle-joint2-r16-v1` formulation, the current leaderboard winner, on core 0.18.0 and ParticleGAN 0.18.0 with `unified_v20`. Every Q/K/V/O projection of all 36 decoder layers gets a shared-net rank-16 branch (alpha 8, zero-initialized up) with its own router into one shared 256×4 bank and one shared width-384 mixing net. The joint2 critic reads each [candidate, target, neutral] triplet of the 4096-wide native audio-start hidden state and scores `0.5 * (J(c, t, n) - J(t, c, n))`, so the target itself scores exactly zero; paired noise sigma is 0.15. Archived cycle28 RAWs still load through the `music3-anima-v2` backend; an archived FULL packet resumes with the product revision that wrote it (RAW loading is unchanged). In the preceding 0.16.2 cycle28 cohort (it predates the joint2 port), a two-update pretrained check resumed from FULL at step one. Reopening RAW reproduced both strengths exactly on the native audio-start state and measured an edit L2 of 2.2122. Listening and held-out transition ranking remain unmeasured. [Pretrained proof](docs/receipts/anima-v2-native.json)
 
 ```sh
 python -m pip install '.[response-fixture,test]'
@@ -10,7 +10,7 @@ particle-slider train --interface response --config examples/music3-response.jso
   --out new-response-run --export-format both --selection raw
 ```
 
-The versioned `music3` backend now verifies the same core 0.17.0 / ParticleGAN 0.17.0 source lock; sessions it recorded under PG 0.16.0 replay from the product revision that wrote them.
+The versioned `music3` backend now verifies the same core 0.18.0 / ParticleGAN 0.18.0 source lock; sessions it recorded under PG 0.18.0 replay from the product revision that wrote them.
 
 Set `ema_decay` to `null` in JSON (`None` in Python). Train, evaluate, export
 and infer with raw current weights; do not add EMA or checkpoint averaging.
@@ -19,7 +19,7 @@ See [current usage and exact source checks](NATIVE-CONTINUOUS.md),
 [installation cohorts](INSTALL-COHORTS.md), and
 [publication and qualification status](PUBLICATION-STATUS.md).
 The example uses a small random Qwen3 CPU fixture.
-The [native source candidate](NATIVE-CONTINUOUS.md) uses the 0.17.0 release
+The [native source candidate](NATIVE-CONTINUOUS.md) uses the 0.18.0 release
 with the continuous input domain and a strict BF16 eager profile for the
 4096-wide Music3 state. Earlier native updates, exact continuation and public RAW
 response replay were verified in the archived runtime. The completed

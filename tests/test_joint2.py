@@ -125,3 +125,29 @@ def test_two_updates_and_native_replay(tmp_path):
         with native.network.scaled(0.), joint2_audio.load_slider(weights, host.attention_targets(native.model),
                 host.MODEL, native.model_identity) as slider, slider.scaled(1.):
             assert torch.equal(edited, native._hidden(row.neutral_ids).float())
+
+
+def test_music_vibe_exports_checkpoint_and_applies_each_source_dose(tmp_path):
+    pytest.importorskip("transformers")
+    pytest.importorskip("particle_sliders_vibe")
+    from functools import partial
+    from particle_sliders import calibration
+    from particle_sliders_vibe import write_json
+    from particle_sliders_vibe.music_native import train_raw, write_candidate
+    from music3.merge import calibrated
+    from music3.vibe import teacher_rows
+
+    selected = [dict(case=dict(neutral="folk pop", lyrics="By the river"), winner=dict(caption="piano pop"))]
+    assert teacher_rows(selected) == [dict(neutral="folk pop", positive="piano pop", lyrics="By the river")]
+    rows = [dict(neutral_ids=[10, 45, 3], positive_ids=[50, 31, 3]),
+            dict(neutral_ids=[11, 37, 3], positive_ids=[123, 7, 3])]
+    write_json(tmp_path / "fit-inputs.json", {"rows": rows})
+    checkpoints = train_raw(tmp_path, host.BACKEND.name, dict(dummy=True, formulation=PROFILE),
+                            rows, 2, 17, lambda *_: None, open_fit=host.BACKEND.open,
+                            export=partial(write_candidate, model=host.MODEL))
+    assert [row["step"] for row in checkpoints] == [1, 2]
+    raw = tmp_path / checkpoints[0]["path"]
+    assert joint2_audio.read_record(raw)["completed_steps"] == 1
+    serving = calibration.stamp(raw, tmp_path / "slider.safetensors",
+                                calibration.calibrate(.5, method="music-development-search"))
+    assert calibrated([(raw, 1.), (serving, -.5)]) == [(raw, 1.), (serving, -.25)]

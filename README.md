@@ -10,7 +10,7 @@ particle-slider train --interface response --config examples/music3-response.jso
   --out new-response-run --export-format both --selection raw
 ```
 
-The versioned `music3` backend now verifies the same core 0.18.0 / ParticleGAN 0.18.0 source lock; sessions it recorded under PG 0.18.0 replay from the product revision that wrote them.
+The versioned `music3` backend now verifies the same core 0.18.0 / ParticleGAN 0.18.0 source lock. Replay earlier 0.16.0 and 0.17.0 sessions with the product revision that wrote them.
 
 Set `ema_decay` to `null` in JSON (`None` in Python). Train, evaluate, export
 and infer with raw current weights; do not add EMA or checkpoint averaging.

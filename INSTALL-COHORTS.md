@@ -1,9 +1,9 @@
 # Installation cohorts
 
 Install this checkout in a fresh Python 3.11 or later environment for the
-`music3-joint2` backend. It pins ParticleGAN 0.17.0 and shared core 0.17.0
-(`d19d5736`). The paired game trains `particle-joint2-r16-v1` with the
-`unified_v17` recipe. The same install still replays archived cycle28 RAWs
+`music3-joint2` backend. It pins ParticleGAN 0.18.0 and shared core 0.18.0
+(`e61aea24`). The paired game trains `particle-joint2-r16-v1` with the
+`unified_v20` recipe. The same install still replays archived cycle28 RAWs
 through the `music3-anima-v2` backend. An archived FULL packet resumes with the
 product revision that wrote it, because its signature hashes those source files.
 
@@ -16,7 +16,7 @@ Native AR responses use the continuous penalty domain. See the
 [Vibe installation](VIBE.md).
 
 The [historical Torch 2.13.0+cu126 package](native-torch213/README.md) pins
-ParticleGAN 0.17.0 and core 0.17.0 and provides an offline check for the staged model. The
+ParticleGAN 0.18.0 and core 0.18.0 and provides an offline check for the staged model. The
 [original native setup](NATIVE-CONTINUOUS.md) describes that response cohort.
 
 Replay source-bound FULL and response RAW packets from the matching product

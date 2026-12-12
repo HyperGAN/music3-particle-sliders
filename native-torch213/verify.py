@@ -7,6 +7,9 @@ import os
 from pathlib import Path
 
 
+CANDIDATE_VERSION = "0.3.1+torch213cu126"
+
+
 def cpu_response(torch, config, root, index, tokenizer):
     """Stream one approved decoder layer at a time for a bounded CPU parity check."""
     from safetensors import safe_open
@@ -66,9 +69,14 @@ def main():
         parser.error("set CUDA_VISIBLE_DEVICES='' for this CPU qualification process")
     if os.environ.get("CUBLAS_WORKSPACE_CONFIG") != ":4096:8":
         parser.error("set CUBLAS_WORKSPACE_CONFIG=:4096:8")
-    required = "0.3.0" if args.reference else "0.3.0+torch213cu126"
+    required = "0.3.0" if args.reference else CANDIDATE_VERSION
     if version("music3-particle-sliders") != required:
         parser.error(f"install music3-particle-sliders {required} in an isolated environment")
+
+    if not args.reference:
+        from music3.response_source import verify_response_core
+
+        verify_response_core()
 
     import torch
     from music3 import native_assets

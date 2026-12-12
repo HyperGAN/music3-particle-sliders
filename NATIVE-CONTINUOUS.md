@@ -21,7 +21,7 @@ responses require `pg_source_profile="release-0.18.0"`,
 `penalty_input_domain="continuous"`,
 `native_numerical_profile="music3-bf16-eager-strict-engine-torch213-cu126-v1"`,
 `device="cuda:0"` and `base_precision="bfloat16"`.
-Core0.18.0 is pinned to `e61aea24da8bbc427b04c779f0d628afd45303ed`;
+Core0.18.0 is pinned to `9700a8efb031fb0f52380578ab9a4ec8e9c1393a`;
 the published PG0.18.0 wheel and complete shared source map are verified.
 Packets recorded under core0.16.0/`release-0.16.0` replay from the product
 revision that wrote them.

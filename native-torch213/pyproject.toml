@@ -11,7 +11,7 @@ readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "particlegan==0.18.0",
-  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@e61aea24da8bbc427b04c779f0d628afd45303ed#subdirectory=packages/particle-sliders-core",
+  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@9700a8efb031fb0f52380578ab9a4ec8e9c1393a#subdirectory=packages/particle-sliders-core",
   "PyYAML>=6",
   "torch @ https://download-r2.pytorch.org/whl/cu126/torch-2.13.0%2Bcu126-cp312-cp312-manylinux_2_28_x86_64.whl#sha256=8695f3c6b7966d44560275b90c5c28e5091ba33ddbb1ab33b2173782ca1e9145",
   "transformers==5.15.0",
@@ -23,7 +23,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-vibe = ["particle-sliders-vibe @ git+https://github.com/HyperGAN/particle-sliders.git@e11a111c5e851e0ff3d43606d49f892321f97bf1#subdirectory=packages/particle-sliders-vibe", "psutil>=5.9"]
+vibe = ["particle-sliders-vibe @ git+https://github.com/HyperGAN/particle-sliders.git@47a1aa4e13d781f34193daa7e833f49bc0087003#subdirectory=packages/particle-sliders-vibe", "psutil>=5.9"]
 merge = ["particle-slider-merging @ git+https://github.com/HyperGAN/particle-sliders.git@70d98a31177c440e23497ae988e235cc502def20#subdirectory=packages/particle-slider-merging"]
 response-fixture = ["transformers==5.15.0"]
 test = ["pytest>=8", "particle-slider-merging @ git+https://github.com/HyperGAN/particle-sliders.git@70d98a31177c440e23497ae988e235cc502def20#subdirectory=packages/particle-slider-merging"]

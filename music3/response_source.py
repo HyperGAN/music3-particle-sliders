@@ -6,11 +6,11 @@ import json
 from pathlib import Path
 import sys
 
-CORE_COMMIT = "e61aea24da8bbc427b04c779f0d628afd45303ed"
+CORE_COMMIT = "9700a8efb031fb0f52380578ab9a4ec8e9c1393a"
 CORE_VERSION = "0.18.0"
 PG_VERSION = "0.18.0"
 LOCK = Path(__file__).with_name("response-core.lock.json")
-LOCK_SHA256 = "9d400fc1f680229afb1958c61ca123d3d31e1d41704d25c4ead4203e7f895a5e"
+LOCK_SHA256 = "e699d767a66492b7ba14d206a0cb3ca0d2e67b9dbaa0684bf35246ae6a35f561"
 
 
 def verify_response_core():

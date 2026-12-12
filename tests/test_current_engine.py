@@ -14,7 +14,7 @@ def test_installed_product_and_runtime_select_one_official_release():
     lock = verify_response_core()
     assert metadata.version("particlegan") == engine.PG_VERSION == "0.18.0"
     assert metadata.version("particle-sliders-core") == lock["core"]["version"] == "0.18.0"
-    assert lock["core"]["commit"] == product.MILESTONE == "e61aea24da8bbc427b04c779f0d628afd45303ed"
+    assert lock["core"]["commit"] == product.MILESTONE == "9700a8efb031fb0f52380578ab9a4ec8e9c1393a"
     assert lock["particlegan"]["release_commit"] == engine.PG_SOURCE_COMMIT
     installed = metadata.metadata("music3-particle-sliders")
     supported_python = {"0.4.0": ">=3.11", "0.3.1+torch213cu126": "<3.13,>=3.12"}

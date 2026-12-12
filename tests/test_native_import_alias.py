@@ -75,7 +75,7 @@ def test_locked_initializer_or_target_source_digest_cannot_be_relabelled(aliases
 def test_actual_checkpoint_tokenizer_then_full_native_guard_passes_without_model():
     """Fresh public tokenizer factory, both before/after-import native admission."""
     import os,subprocess
-    if torch.__version__!='2.9.1+cu128':pytest.skip('separate exact native Torch/CUDA-build CPU-only environment required')
+    if torch.__version__!='2.13.0+cu126':pytest.skip('separate exact native Torch/CUDA-build CPU-only environment required')
     root=Path('/mnt/nvme/sliders/qualification/models/music3-bd348f9')
     if not root.is_dir():pytest.skip('exact staged native tokenizer/assets not available')
     code=r'''import json,sys,torch

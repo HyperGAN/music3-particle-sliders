@@ -1,0 +1,10 @@
+{
+  "base_revision": "7d7b566fc6e5dee0bc7c160b7ea1304a1d863c44",
+  "changes": {
+    "release-manifest.json": {
+      "bytes": 96869,
+      "git_blob": "e5420a5604480b787a6bc30df17bc0da07ee653d"
+    }
+  },
+  "staged_revision": "65fc5c05f3fb6539cac8e9be3defefb49b72ff7f"
+}

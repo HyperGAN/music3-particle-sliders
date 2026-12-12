@@ -1,15 +1,41 @@
 {
-  "backend": "music3",
-  "cohort": "music3-product-owned-core014-raw-cpu-run",
+  "backend": "music3-joint2",
+  "cohort": "music3-joint2-fresh-cpu",
   "options": {
     "dummy": true,
-    "width": 32,
     "steps": 4,
     "batch": 2,
     "seed": 7,
     "ema_decay": null,
     "checkpointing": true,
-    "pg_source_profile": "release-0.9.5",
-    "penalty_input_domain": "auto"
+    "pg_source_profile": "release-0.18.0",
+    "penalty_input_domain": "continuous",
+    "formulation": "particle-joint2-r16-v1",
+    "rows": [
+      {
+        "neutral_ids": [
+          31,
+          33,
+          47
+        ],
+        "positive_ids": [
+          10,
+          15,
+          47
+        ]
+      },
+      {
+        "neutral_ids": [
+          12,
+          33,
+          15
+        ],
+        "positive_ids": [
+          26,
+          15,
+          15
+        ]
+      }
+    ]
   }
 }

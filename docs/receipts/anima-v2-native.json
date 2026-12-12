@@ -1,0 +1,125 @@
+{
+  "schema": "native-audio-cycle28-transfer-v1",
+  "model": {
+    "id": "MiniMaxAI/MiniMax-Music3",
+    "revision": "bd348f9c49ea3c1b39f33ace3436f8fad435f24e",
+    "base": {
+      "hidden_size": 4096,
+      "layers": 36,
+      "revision": "bd348f9c49ea3c1b39f33ace3436f8fad435f24e"
+    },
+    "asset_lock_sha256": "02d927d1fb7611e74273da8006f8fe5ccb288508958b84e9e94ba7a3564152ff"
+  },
+  "product_commit": "b12b5d8da0d7734b300510966307ae5fa6bb3f9e",
+  "core_commit": "8b5bdc5fa12877ebf9cf4a87b2dbb8f7c60c4c03",
+  "preset": "unified_v17",
+  "formulation": "anima-2b-v2",
+  "geometry": {
+    "formulation": "anima-2b-v2",
+    "generator": "cycle28",
+    "rank": 16,
+    "alpha": 8,
+    "particles": 256,
+    "particle_dim": 4,
+    "router_width": 16,
+    "branch_width": 96,
+    "routing": "dense-softmax",
+    "shared_cloud": true,
+    "zero_init_up": true,
+    "critic": "paired-form-mlp",
+    "critic_width": 128,
+    "hidden_layers": 2,
+    "per_position": true,
+    "spectral_norm": true,
+    "condition": "target-neutral",
+    "coordinates": "absolute",
+    "score_bound": 0,
+    "preset": "unified_v17",
+    "sigma": 0.15,
+    "response_scale": 1.0,
+    "weights": "RAW",
+    "ema_decay": null
+  },
+  "runtime": {
+    "torch": "2.11.0+cu128",
+    "particlegan": "0.16.2",
+    "pg_sources_sha256": "39a1e7832f3d10abc76fab39801fdc19465b734c084875721a6256b7f4ef6a81"
+  },
+  "config": {
+    "backend": "music3-anima-v2",
+    "cohort": "real-two-step-harpsichord",
+    "options": {
+      "batch": 2,
+      "checkpointing": true,
+      "device": "cuda:0",
+      "ema_decay": null,
+      "formulation": "anima-2b-v2",
+      "penalty_input_domain": "continuous",
+      "pg_source_profile": "release-0.16.2",
+      "rows": [
+        {
+          "lyrics": "[Verse]\nUnder the winter stars",
+          "neutral": "a restrained chamber performance",
+          "positive": "hard plucked metallic harpsichord"
+        },
+        {
+          "lyrics": "[Chorus]\nTurn the old clock back",
+          "neutral": "a restrained chamber performance",
+          "positive": "hard plucked metallic harpsichord"
+        }
+      ],
+      "seed": 191,
+      "steps": 2
+    }
+  },
+  "placement": {
+    "projections_per_layer": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj"
+    ],
+    "sites": 144
+  },
+  "checks": {
+    "stock_updates": 2,
+    "resume_from_full_step": 1,
+    "resumed_to_step": 2,
+    "native_output": "last AR hidden state at the first training caption audio-start boundary",
+    "native_shape": [
+      1,
+      4096
+    ],
+    "l2_edited_minus_frozen_neutral": 2.212153911590576,
+    "raw_reloaded": true,
+    "raw_strengths_exactly_match_before_export": [
+      0,
+      1
+    ],
+    "emitted": {
+      "training.pt": {
+        "bytes": 82062357,
+        "sha256": "15796635d2f3fe67fc065dd892d86c1d286e4e0968d7ae3bc45b6068781d4c1c"
+      },
+      "raw.pt": {
+        "bytes": 76635638,
+        "sha256": "7deecc2509e2539c7c144b0d39af2d64e5e35980df80584f8cc42ffb31761892"
+      },
+      "slider.safetensors": {
+        "bytes": 74977640,
+        "sha256": "a920ae6425571f086b3a91c25963bd5d59a322825ff7af6188108d485fae55fd"
+      }
+    }
+  },
+  "execution": {
+    "start_utc": "2026-12-06T18:41:08.423255+00:00",
+    "end_utc": "2026-12-06T18:44:09.257781+00:00",
+    "cuda_peak_allocated_gib": 32.214526653289795,
+    "peak_process_gpu_mib": 33872
+  },
+  "evaluated": {
+    "held_out_audio": false,
+    "waveforms_rendered": 0,
+    "effect_transition_ranked": false
+  }
+}

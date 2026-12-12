@@ -13,7 +13,7 @@ import zipfile
 
 import torch
 
-from .merge import MODEL, _install_raw_network, attach, is_cycle28, open_paired, released_network
+from .merge import MODEL, _install_raw_network, attach, calibrated, is_cycle28, open_paired, released_network
 
 
 def _load_components(pipe, root, *, language_model=None):
@@ -117,7 +117,7 @@ def _semantic(root, device, artifact, options, scene, alpha, seconds):
                 from .joint2 import verify_assets
                 verify_assets(root)
                 from particle_sliders.joint2_audio import studio_rack
-                scale = stack.enter_context(studio_rack(leaves, lambda path: open_paired(path, host)))
+                scale = stack.enter_context(studio_rack(calibrated(leaves), lambda path: open_paired(path, host)))
                 stack.enter_context(scale(alpha))
             elif is_union(artifact):
                 network = stack.enter_context(attach(host, artifact, model_identity=identity))

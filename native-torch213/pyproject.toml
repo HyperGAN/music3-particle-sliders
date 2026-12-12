@@ -23,12 +23,13 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-vibe = ["particle-sliders-vibe @ git+https://github.com/HyperGAN/particle-sliders.git@47a1aa4e13d781f34193daa7e833f49bc0087003#subdirectory=packages/particle-sliders-vibe", "psutil>=5.9"]
+vibe = ["particle-sliders-vibe @ git+https://github.com/HyperGAN/particle-sliders.git@911a712a4b79cfb8ed938bb8bb5510b20558f5ec#subdirectory=packages/particle-sliders-vibe", "psutil>=5.9"]
 merge = ["particle-slider-merging @ git+https://github.com/HyperGAN/particle-sliders.git@70d98a31177c440e23497ae988e235cc502def20#subdirectory=packages/particle-slider-merging"]
 response-fixture = ["transformers==5.15.0"]
 test = ["pytest>=8", "particle-slider-merging @ git+https://github.com/HyperGAN/particle-sliders.git@70d98a31177c440e23497ae988e235cc502def20#subdirectory=packages/particle-slider-merging"]
 
 [project.scripts]
+music3-vibe-train = "music3.vibe:main"
 music3-sample = "music3.sample:main"
 
 [project.entry-points."particle_sliders.merge_backends"]

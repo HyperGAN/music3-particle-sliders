@@ -16,6 +16,14 @@ MODEL = "minimax-music3"
 BACKENDS = ("music3",)
 
 
+def calibrated(leaves):
+    """Apply each source's listening dose once, preserving signed merge weights."""
+    from particle_sliders.calibration import load_calibration
+
+    return [(path, load_calibration(path, "audio_slider", warn=False).dose(weight))
+            for path, weight in leaves]
+
+
 def is_cycle28(path):
     """True for a paired audio RAW: the current joint2 format or an archived cycle28 one."""
     if zipfile.is_zipfile(path):
@@ -172,7 +180,7 @@ def attach(lm, artifact, *, model_identity=None):
             from particle_sliders.joint2_audio import studio_rack
             from .joint2 import verify_assets
             verify_assets(model_identity["model_dir"])
-            scale = stack.enter_context(studio_rack(leaves, lambda path: open_paired(path, lm)))
+            scale = stack.enter_context(studio_rack(calibrated(leaves), lambda path: open_paired(path, lm)))
             yield SimpleNamespace(scaled=scale)
             return
         slider, first_meta = stack.enter_context(released_network(lm, leaves[0][0]))

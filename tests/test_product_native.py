@@ -10,7 +10,7 @@ from safetensors.torch import load_file, save_file
 
 from music3 import native
 from music3.response_adapter import Music3ARResponseAdapter
-from particle_sliders.pg09_audio import AudioRow
+from particle_sliders.audio import AudioRow
 
 
 class Qwen3Attention(nn.Module):

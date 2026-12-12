@@ -1,23 +1,27 @@
 # Installation cohorts
 
-The root0.4.0 package owns native Music3 code and selects model-independent core0.14.0 at
-`8a696eb33c1a9d34472afad3a3199bd4776a797f` and published PG0.9.5.
-Use a fresh isolated environment and `python -m pip install '.[response-fixture,test]'`.
-The common response lifecycle and native-only reader retain their API.
+Install this checkout in a fresh Python 3.11 or later environment for the
+`music3-joint2` backend. It pins ParticleGAN 0.17.0 and shared core 0.17.0
+(`d19d5736`). The paired game trains `particle-joint2-r16-v1` with the
+`unified_v17` recipe. The same install still replays archived cycle28 RAWs
+through the `music3-anima-v2` backend. An archived FULL packet resumes with the
+product revision that wrote it, because its signature hashes those source files.
 
-| Cohort | Route | Scope |
-|---|---|---|
-| Current core0.14 / PG0.9.5 | Root 0.4 product-owned native package, release-0.9.5/auto | Narrow random CPU fixtures |
-| Retained core0.13 / PG0.9.5 | [Original 0.3 source cohort](cohorts/pg095-response-3dd-20261105/README.md) | Original packets, captures and measured results only |
-| New product-owned native continuous PG0.9.5 | Explicit release-0.9.5/continuous plus strict BF16 eager policy | Fresh native qualification required for this source cohort |
-| Historical core5d / PG094 and PG801 | Original source/environment; preserved response/native guides | Earlier packets and measured facts only |
-| Previous coreddb PG094 | cohorts/pg094-response-ddb-20261104 | Independently buildable archive, unchanged |
-| Historical core0.8.2/core0.6 PG091 | cohorts/legacy-response and original CLI locks | Separate original environments |
-| HNDL/core0.12 candidate | cohorts/hndl | Separate pin, unchanged |
+```sh
+python -m pip install '.[response-fixture,test]'
+```
 
-No old checkpoint/source identity is rewritten. Existing ordinary LoRA controls,
-ComfyUI assets and historical CLI scripts keep their recipes and load paths.
-Read [current usage](docs/response-session-proposal.md),
-[native settings](NATIVE-CONTINUOUS.md), and the preserved
-[PG094 guide](docs/response-session-pg094.md). The immutable Git dependency is
-intentional; these direct-VCS wheels are not PyPI uploads.
+Native AR responses use the continuous penalty domain. See the
+[current response example](examples/music3-response.json) and
+[Vibe installation](VIBE.md).
+
+The [historical Torch 2.13.0+cu126 package](native-torch213/README.md) pins
+ParticleGAN 0.17.0 and core 0.17.0 and provides an offline check for the staged model. The
+[original native setup](NATIVE-CONTINUOUS.md) describes that response cohort.
+
+Replay source-bound FULL and response RAW packets from the matching product
+revision and environment. For the paired 0.16.2 cohort, use the
+[original paired release](https://github.com/HyperGAN/music3-particle-sliders/tree/80d06918551732b75e337013ca44d1859087e52c).
+For the previous response cohort, use [Music3 0.3.0 with ParticleGAN 0.11.1](https://github.com/HyperGAN/music3-particle-sliders/blob/3605caf34ebed0d7ee67c52e10bde365fb3d05ab/INSTALL-COHORTS.md).
+The [earlier installation guide](https://github.com/HyperGAN/music3-particle-sliders/blob/f23889b4fafd6a63efaff2ceeb7fc4c312f9f5d6/INSTALL-COHORTS.md)
+records the source and dependency pins for prior artifacts.

@@ -1,4 +1,4 @@
-"""Verify the current PG0.9.5 response cohort; historical locks stay separate."""
+"""Verify the current PG0.17.0 response cohort; historical locks stay separate."""
 import hashlib
 from importlib import metadata
 from importlib import util
@@ -6,11 +6,11 @@ import json
 from pathlib import Path
 import sys
 
-CORE_COMMIT = "8a696eb33c1a9d34472afad3a3199bd4776a797f"
-CORE_VERSION = "0.14.0"
-PG_VERSION = "0.9.5"
+CORE_COMMIT = "d19d573645001a4bdffebe933d79911319965d21"
+CORE_VERSION = "0.17.0"
+PG_VERSION = "0.17.0"
 LOCK = Path(__file__).with_name("response-core.lock.json")
-LOCK_SHA256 = "6baa3d1104d803ef821f44409a00ae64170b55688f838b7f27c56e512104b102"
+LOCK_SHA256 = "1bbae5c9d5f74aba44e2f54d669572fce0fdb35ab812dbb813a0564ca119cdf7"
 
 
 def verify_response_core():
@@ -21,14 +21,14 @@ def verify_response_core():
     """
     contents = LOCK.read_bytes()
     if hashlib.sha256(contents).hexdigest() != LOCK_SHA256:
-        raise RuntimeError("Music3 PG0.9.5 requires its exact canonical source lock bytes")
+        raise RuntimeError("Music3 PG0.17.0 requires its exact canonical source lock bytes")
     lock = json.loads(contents)
     if (lock["core"]["commit"] != CORE_COMMIT or lock["core"]["version"] != CORE_VERSION
             or lock["particlegan"]["version"] != PG_VERSION):
-        raise RuntimeError("Music3 response proposal requires its canonical core0.14.0/PG0.9.5 lock")
+        raise RuntimeError("Music3 response proposal requires its canonical core0.17.0/PG0.17.0 lock")
     dist = metadata.distribution("particle-sliders-core")
     if dist.version != CORE_VERSION or metadata.version("particlegan") != PG_VERSION:
-        raise RuntimeError("use the exact reviewed core0.14.0/PG0.9.5 response environment; old CLI has its own lock")
+        raise RuntimeError("use the exact reviewed core0.17.0/PG0.17.0 response environment; old CLI has its own lock")
     registered = {str(path) for path in dist.files or ()}
     expected = lock["source_sha256"]
     root = Path(dist.locate_file("")).resolve()
@@ -45,6 +45,8 @@ def verify_response_core():
                 and "__pycache__" not in Path(name).parts and name not in expected):
             raise RuntimeError("unexpected source in the reviewed core distribution: " + name)
     direct = dist.read_text("direct_url.json")
+    if not direct:
+        raise RuntimeError("current Music3 core requires exact Git provenance")
     if direct:
         provenance = json.loads(direct)
         if "dir_info" in provenance:
@@ -60,7 +62,7 @@ def verify_response_core():
             archive = provenance["archive_info"]
             hashes = archive.get("hashes", {})
             digest = hashes.get("sha256", archive.get("hash", "").removeprefix("sha256="))
-            if digest != lock["core"]["wheel_sha256"]:
+            if not lock["core"].get("wheel_sha256") or digest != lock["core"]["wheel_sha256"]:
                 raise RuntimeError("core wheel archive differs from the response proposal")
         else:
             raise RuntimeError("unrecognized response core installation provenance")

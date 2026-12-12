@@ -1,7 +1,7 @@
 """Music3 final-token coordinates over the shared model-independent AR binding."""
 import torch
 
-from particle_sliders.pg09_audio import ARLastHiddenResponseAdapter
+from particle_sliders.audio import ARLastHiddenResponseAdapter
 
 
 class Music3ARResponseAdapter(ARLastHiddenResponseAdapter):

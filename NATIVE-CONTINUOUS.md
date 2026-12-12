@@ -1,4 +1,4 @@
-# Native continuous Music3 — published PG0.18.0
+# Native continuous Music3 with ParticleGAN 0.18.0
 
 > Note: this page describes the routed `music3` response backend. Fresh fits now use `particle-joint2-r16-v1` through the `music3-joint2` backend; see the [README](README.md).
 

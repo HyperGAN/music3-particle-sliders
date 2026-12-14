@@ -1,8 +1,11 @@
-# Native continuous Music3 with ParticleGAN 0.18.0
+# Native continuous Music3 with ParticleGAN 0.18.1
 
 > Note: this page describes the routed `music3` response backend. Fresh fits now use `particle-joint2-r16-v1` through the `music3-joint2` backend; see the [README](README.md).
 
-## Completed native response measurement
+## Archived native response measurement
+
+These prior measurements belong to their recorded engine versions. They do
+not establish acoustic quality for a new 0.18.1 fit.
 
 The source-qualified native update/resume/public RAW proof remains retained.
 The current finished-audio decision reuses the existing cell6 G1e-6 **RAW32**,
@@ -16,19 +19,19 @@ The [archived receipt](https://github.com/HyperGAN/music3-particle-sliders/blob/
 
 ## Native setup and earlier readiness evidence
 
-The default narrow CPU fixture uses `release-0.18.0/auto`. Native4096-wide
-responses require `pg_source_profile="release-0.18.0"`,
+The default narrow CPU fixture uses `release-0.18.1/auto`. Native4096-wide
+responses require `pg_source_profile="release-0.18.1"`,
 `penalty_input_domain="continuous"`,
 `native_numerical_profile="music3-bf16-eager-strict-engine-torch213-cu126-v1"`,
 `device="cuda:0"` and `base_precision="bfloat16"`.
-Core0.18.0 is pinned to `9700a8efb031fb0f52380578ab9a4ec8e9c1393a`;
-the published PG0.18.0 wheel and complete shared source map are verified.
+Core0.18.1 is pinned to `9e3a89867cf98109c0cc8e8ef7800449697bfdd9`;
+the published PG0.18.1 wheel and complete shared source map are verified.
 Packets recorded under core0.16.0/`release-0.16.0` replay from the product
 revision that wrote them.
 The old source801 profile refuses. Install in a fresh environment with the
 root package's exact dependencies; no separate PG801 overlay is needed.
 
-Native dependencies are actual Torch`2.13.0+cu126` / CUDA12.6, Transformers 5.15.0, Diffusers `d5baa4fb548294f47dbca49890abd4b291204c60`, huggingface-hub 1.27.0, safetensors 0.8.0, numpy 2.2.6, and tokenizers 0.22.2. The `native-source` extra installs these runtime dependencies; select the CUDA12.6 Torch build explicitly in a fresh PG0.18.0 environment. Installing that extra alone does not change the default ParticleGAN source profile. The pinned Diffusers caption/lyrics packing and genuine Qwen3 eager attention are used. The asset lock binds all LM/tokenizer files for MiniMax-Music3 revision`bd348f9c49ea3c1b39f33ace3436f8fad435f24e` plus exact owned Transformer/Diffusers source files. Supply local `model_dir`, `manifest`, and `manifest_sha256`; no download occurs. Complete 399 BF16 checkpoint tensors, 8,584,475,648 elements, are compared before adapter attachment.
+Native dependencies are actual Torch`2.13.0+cu126` / CUDA12.6, Transformers 5.15.0, Diffusers `d5baa4fb548294f47dbca49890abd4b291204c60`, huggingface-hub 1.27.0, safetensors 0.8.0, numpy 2.2.6, and tokenizers 0.22.2. The `native-source` extra installs these runtime dependencies; select the CUDA12.6 Torch build explicitly in a fresh PG0.18.1 environment. Installing that extra alone does not change the default ParticleGAN source profile. The pinned Diffusers caption/lyrics packing and genuine Qwen3 eager attention are used. The asset lock binds all LM/tokenizer files for MiniMax-Music3 revision`bd348f9c49ea3c1b39f33ace3436f8fad435f24e` plus exact owned Transformer/Diffusers source files. Supply local `model_dir`, `manifest`, and `manifest_sha256`; no download occurs. Complete 399 BF16 checkpoint tensors, 8,584,475,648 elements, are compared before adapter attachment.
 
 The caller owns the numerical settings. Before preparation, configure deterministic algorithms with warn-only disabled; `CUBLAS_WORKSPACE_CONFIG=:4096:8`; highest FP32 precision; cuDNN deterministic, benchmark disabled; both TF32 flags and FP16/BF16 reduced-precision reductions disabled; flash, memory-efficient and cuDNN SDPA disabled, math SDPA enabled with low-precision math reduction disabled. Forced TF32 environment overrides are refused. The product records actual settings and explicit eager attention, refuses changes before responses and observation, and never repairs flags implicitly.
 

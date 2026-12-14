@@ -18,10 +18,18 @@ BACKENDS = ("music3",)
 
 def calibrated(leaves):
     """Apply each source's listening dose once, preserving signed merge weights."""
-    from particle_sliders.calibration import load_calibration
+    from particle_sliders.calibration import read_calibration, read_record
 
-    return [(path, load_calibration(path, "audio_slider", warn=False).dose(weight))
-            for path, weight in leaves]
+    result = []
+    release = None
+    for path, weight in leaves:
+        _, record = read_record(path, "audio_slider")
+        version = record.get("pg_version")
+        if not version or (release is not None and release != version):
+            raise ValueError("Audio adapters in one rack must share a ParticleGAN release")
+        release = version
+        result.append((path, read_calibration(record, warn=False).dose(weight)))
+    return result
 
 
 def is_cycle28(path):
@@ -95,7 +103,7 @@ def _identity(path, model):
         return raw_identity(path, BACKENDS)
     if is_cycle28(path):
         record = paired_profile(path)[0].read_record(path)
-        return {key: record[key] for key in ("format", "base", "model", "targets", "formulation")}
+        return {key: record[key] for key in ("format", "base", "model", "targets", "formulation", "pg_version")}
     return _native_file(path)[1]
 
 

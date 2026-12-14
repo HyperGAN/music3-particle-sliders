@@ -28,11 +28,12 @@ def response(model, x):
     return total
 
 
-def write_raw(audio, slider, path, model):
+def write_raw(audio, slider, path, model, *, version=None):
     from safetensors.torch import save_file
-    record = dict(format=audio.FORMAT, model=host.MODEL, formulation=audio.profile.geometry(),
+    version = version or audio.profile.PG_VERSION
+    record = dict(format=audio.FORMAT, model=host.MODEL, formulation=audio.profile.geometry(pg_version=version),
                   base=host.identity(model), targets=slider.targets, completed_steps=1,
-                  pg_version=audio.profile.PG_VERSION)
+                  pg_version=version)
     state = {k: v.detach().float().contiguous() for k, v in slider.state_dict().items()}
     save_file(state, str(path), metadata={"audio_slider": json.dumps(record, sort_keys=True)})
 
@@ -80,6 +81,27 @@ def test_paired_raw_dispatch_loads_both_formats(tmp_path, audio):
     assert torch.equal(base, response(model, x))
 
 
+@pytest.mark.parametrize("audio", [joint2_audio, anima_v2_audio], ids=["joint2", "cycle28"])
+def test_previous_release_replays_but_cannot_merge_with_current(tmp_path, audio):
+    pytest.importorskip("particle_slider_merging.union")
+    from music3.merge import _identity, calibrated, merge, open_paired
+
+    model = fake_music3()
+    source = audio.AudioSlider(host.attention_targets(model))
+    source.close()
+    old, current = tmp_path / "old.safetensors", tmp_path / "current.safetensors"
+    write_raw(audio, source, old, model, version="0.18.0")
+    write_raw(audio, source, current, model)
+    assert _identity(old, host.MODEL)["pg_version"] == "0.18.0"
+    with open_paired(old, model) as slider, slider.scaled(1.):
+        assert torch.isfinite(response(model, torch.randn(3, 16))).all()
+    with pytest.raises(ValueError, match="ParticleGAN release"):
+        calibrated([(old, 1.), (current, 1.)])
+    with pytest.raises(ValueError, match="cohorts differ"):
+        merge(dict(model=host.MODEL, output=str(tmp_path / "mixed.safetensors"),
+                   sources=[dict(path=str(path), weight=1.) for path in (old, current)]))
+
+
 def test_two_updates_and_native_replay(tmp_path):
     pytest.importorskip("transformers")
     from particle_sliders.inference import open_inference
@@ -93,7 +115,7 @@ def test_two_updates_and_native_replay(tmp_path):
     weights = tmp_path / "slider.safetensors"
     with host.BACKEND.open(config) as run:
         game = run.game
-        assert game.signature["pg_version"] == "0.18.0"
+        assert game.signature["pg_version"] == "0.18.1"
         assert game.recipe.effective_critic_formulation == "unified_v20"
         assert game.prior.z is game.backend.slider.particles
         assert tuple(game.prior.z.shape) == (256, 4)

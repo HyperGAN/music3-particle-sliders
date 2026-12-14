@@ -39,3 +39,19 @@ heavy metal remains unresolved. With matched RMS, the AST metal-minus-piano
 score fell on one prompt and rose on the other. This small instrumental
 panel establishes capacity. Longer songs, different lyrics, larger batches
 and alternative runtimes require their own measurements.
+
+## Worker cost through saved slider replay
+
+The 14 December 2026 measurements use the actual app charge for the complete job.
+The fit and replay estimates use the recorded GPU, CPU and RAM cost per hour,
+multiplied by the interval in seconds and divided by 3,600. Both estimates
+are already included in the app charge.
+
+| Profile | GPU, host GiB | App setup + time to first update | Fit USD | Replay USD | App USD |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `minimax-music3` | L40S, 10 | 237.157 s | 0.01789 | 0.03371 | 0.09675 |
+
+Fit covers the recorded training loop and its internal setup.
+Replay includes matched controls and generation with the saved particle adapter.
+The startup column includes this app’s setup. Any separate weight preparation
+job has its own duration and cost.

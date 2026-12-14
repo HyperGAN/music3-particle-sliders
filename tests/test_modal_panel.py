@@ -30,6 +30,8 @@ def test_modal_job_covers_joint2_and_the_full_acoustic_workload():
     assert m['schema'] == 'particle-slider-paired-measurement-v1'
     assert m['profile_sha256'] == digest(dict(model=model, box=box, workload=w))
     assert m['first_update_seconds'] > 0 and m['app_usd'] > 0
+    assert m['backprop_timer'] == 'phase'
+    assert m['worker_hour_usd'] == 2.1173
     assert abs(m['first_update_seconds'] + m['app_setup_seconds'] - m['launcher_to_first_seconds']) < .002
     assert len(bytes.fromhex(m['adapter_sha256'])) == 32
     assert w['model_revision'] == native_assets.MODEL_REVISION

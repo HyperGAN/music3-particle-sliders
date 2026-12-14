@@ -1,11 +1,12 @@
 # MiniMax-Music3 through stereo playback on Modal
 
-One private trial finished on **one L40S, one physical CPU core and a 10 GiB
-host limit** on 14 December 2026. These are the smallest settings that
-completed this particular panel in the trial. A repeat on an A10 with a
-3 GiB host limit completed training and the semantic stage, then hit its
-310-second timeout while loading the acoustic stage. Both GPU and host
-memory changed. The timeout cannot isolate a cause.
+Two private trials on 14 December 2026 completed with **one A10, one
+physical CPU core and a 7 GiB host limit**. The smaller 3, 4 and 6 GiB
+attempts did not finish the full playback pipeline within their timeouts.
+The reference timing below uses a prepared image. The earlier L40S run
+with 10 GiB took 171.30 seconds to prepare the app, another 65.86 seconds
+to the first update and $0.09675313 total. Compare warm and cold starts
+separately.
 
 Use the [exact workload](modal-boxes.json) with the runner's paired plan.
 The [two teaching captions and two held prompts](modal-prompts.json) are
@@ -18,27 +19,26 @@ unloaded take matched its zero control byte for byte.
 
 | Measured interval | Seconds |
 | --- | ---: |
-| Cold app preparation including the verified image | 171.30 |
-| Submission to first completed update | 65.86 |
-| Launcher to first completed update | 237.16 |
-| Teacher preparation including model loading | 49.27 |
-| Optimizer loop | 30.42 |
-| Controls including one unloaded take | 17.51 |
-| Active takes and shared replay setup | 39.80 |
+| App preparation with the existing image | 1.92 |
+| Submission to first completed update | 59.78 |
+| Launcher to first completed update | 61.70 |
+| Teacher preparation including model loading | 42.19 |
+| Optimizer loop | 36.16 |
+| Controls including one unloaded take | 27.88 |
+| Active takes and shared replay setup | 47.65 |
 
-Startup overlaps the timed phases. **$0.09675313** was the whole app's
+Startup overlaps the timed phases. **$0.05132559** was the whole app's
 metered cost before credits, including all five takes. Each went through
 100 semantic frames, 30 flow steps and the vocoder, producing 176,128 stereo
-samples per channel at 44.1 kHz. Sampled device usage peaked at 18,608 MiB.
+samples per channel at 44.1 kHz. Sampled device usage peaked at 18,375 MiB.
 This value includes resident models and may miss short spikes. The host
 limit is the Modal setting. File mappings during loading can put process
 RSS above it.
 
-Both active waveforms changed, but the direction from quiet piano toward
-heavy metal remains unresolved. With matched RMS, the AST metal-minus-piano
-score fell on one prompt and rose on the other. This small instrumental
-panel establishes capacity. Longer songs, different lyrics, larger batches
-and alternative runtimes require their own measurements.
+Both active waveforms changed. Neither held-out clip showed a consistent
+move from quiet piano toward heavy metal across the AST and CLAP checks.
+The panel establishes capacity. Longer songs, different lyrics, larger
+batches and alternative runtimes require their own measurements.
 
 ## Worker cost through saved slider replay
 
@@ -49,7 +49,7 @@ are already included in the app charge.
 
 | Profile | GPU, host GiB | App setup + time to first update | Fit USD | Replay USD | App USD |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `minimax-music3` | L40S, 10 | 237.157 s | 0.01789 | 0.03371 | 0.09675 |
+| `minimax-music3` | A10, 7 | 61.704 s | 0.01098 | 0.02294 | 0.05133 |
 
 Fit covers the recorded training loop and its internal setup.
 Replay includes matched controls and generation with the saved particle adapter.

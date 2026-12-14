@@ -26,12 +26,12 @@ def test_modal_job_covers_joint2_and_the_full_acoustic_workload():
     assert list(catalog['profiles']) == [model]
     profile = catalog['profiles'][model]
     box, w, m = (profile[k] for k in ('box', 'workload', 'measurement'))
-    assert box == dict(gpu='L40S', cpu=1, memory=10240)
+    assert box == dict(gpu='A10', cpu=1, memory=7168)
     assert m['schema'] == 'particle-slider-paired-measurement-v1'
     assert m['profile_sha256'] == digest(dict(model=model, box=box, workload=w))
     assert m['first_update_seconds'] > 0 and m['app_usd'] > 0
     assert m['backprop_timer'] == 'phase'
-    assert m['worker_hour_usd'] == 2.1173
+    assert m['worker_hour_usd'] == 1.0933
     assert abs(m['first_update_seconds'] + m['app_setup_seconds'] - m['launcher_to_first_seconds']) < .002
     assert len(bytes.fromhex(m['adapter_sha256'])) == 32
     assert w['model_revision'] == native_assets.MODEL_REVISION
@@ -52,3 +52,10 @@ def test_modal_job_covers_joint2_and_the_full_acoustic_workload():
     assert set(phases) == {'setup', 'training', 'attached', 'control'}
     assert all(p['seconds'] > 0 and p['device_peak_mib'] > 0 for p in phases.values())
     assert 0 < m['backprop_seconds'] < phases['training']['seconds']
+    evidence = profile['evidence']
+    assert evidence['screen'] == 'audio_inconclusive' and evidence['neutral_checks'] == 1
+    replay = phases['attached']['seconds'] + phases['control']['seconds']
+    assert abs(replay - evidence['replay_s']) < .001
+    fit_and_replay = (m['backprop_seconds'] + replay) * m['worker_hour_usd'] / 3600
+    assert abs(fit_and_replay - evidence['fit_replay_worker_usd']) < .000001
+    assert fit_and_replay <= m['app_usd']

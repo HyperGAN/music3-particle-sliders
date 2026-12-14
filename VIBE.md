@@ -42,10 +42,15 @@ the native hidden response at the audio-start token for that exact caption
 and lyric pair. The prefill is deterministic. The sampled seed remains in the
 teacher receipt, and playback uses the original semantic and acoustic stages.
 
-The trainer fits the shared RAW ParticleGAN adapter, screens checkpoints and
-chooses a scalar strength on development songs. It reserves the choice before
-listening on held-out songs. A confirmed run writes `slider.safetensors`, `outcome.json` and a
-`leaderboard.md` with matched MP3s. Playback at strength 1 reproduces the confirmed dose. Signed merges preserve the individual source doses. [Shared protocol and recovery](https://github.com/HyperGAN/particle-sliders/blob/develop/packages/particle-sliders-vibe/README.md#train-and-replay-a-music-vibe)
+The trainer compares strengths 0.25, 0.5, 0.75 and 1 against Off on the same
+development songs at the final checkpoint. The largest mean gain among intact
+settings wins. Ties go to the lower strength. Playback at 1× applies that choice.
+
+The trainer saves fresh Off and On MP3s without sending them to the judge.
+It verifies that `slider.safetensors` reproduces the first On sample at 1×.
+`outcome.json` records the selection and `leaderboard.md` links the samples.
+Signed merges preserve the individual source doses.
+[Shared protocol and recovery](https://github.com/HyperGAN/particle-sliders/blob/develop/packages/particle-sliders-vibe/README.md#train-and-replay-a-music-vibe)
 
 ```sh
 particle-music-vibe replay --model minimax-music3 --options music3.json \

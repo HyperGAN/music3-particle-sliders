@@ -148,6 +148,10 @@ def test_music_vibe_exports_checkpoint_and_applies_each_source_dose(tmp_path):
     assert [row["step"] for row in checkpoints] == [1, 2]
     raw = tmp_path / checkpoints[0]["path"]
     assert joint2_audio.read_record(raw)["completed_steps"] == 1
-    serving = calibration.stamp(raw, tmp_path / "slider.safetensors",
-                                calibration.calibrate(.5, method="music-development-search"))
-    assert calibrated([(raw, 1.), (serving, -.5)]) == [(raw, 1.), (serving, -.25)]
+    for fields in (
+        calibration.calibrate(.5, method="music-development-search"),
+        calibration.calibrate(.5, method="music-development-only", gain=.3, intact=True,
+                              sweep=[[.25, .1], [.5, .3], [.75, .2], [1., None]]),
+    ):
+        serving = calibration.stamp(raw, tmp_path / (fields["alpha_detail"]["method"] + ".safetensors"), fields)
+        assert calibrated([(raw, 1.), (serving, -.5)]) == [(raw, 1.), (serving, -.25)]

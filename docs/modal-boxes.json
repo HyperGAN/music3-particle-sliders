@@ -1,0 +1,87 @@
+{
+  "schema": "particle-slider-modal-boxes-v1",
+  "profiles": {
+    "minimax-music3": {
+      "box": {
+        "gpu": "L40S",
+        "cpu": 1,
+        "memory": 10240
+      },
+      "workload": {
+        "checkpoint_sha256": "e18cd40e548ef858126dfa2ac74e8b93bd9acbfbeeff4bc7213f61d59cf7a44b",
+        "trainer": "music3-joint2",
+        "model_revision": "bd348f9c49ea3c1b39f33ace3436f8fad435f24e",
+        "product_commit": "2c93a2e29a13bc6c9d4329d3cc79aacd393d7dfb",
+        "diffusers_commit": "d5baa4fb548294f47dbca49890abd4b291204c60",
+        "runtime_sha256": "50364583fa80259e01099b1992a0ec6f7128f740b329fa916b285b1f9dfeda0e",
+        "formulation": "particle-joint2-r16-v1",
+        "seed": 107,
+        "updates": 12,
+        "precision": "bf16",
+        "size": 100,
+        "size_unit": "semantic_frames",
+        "targets": 144,
+        "rank": 16,
+        "checkpointing": true,
+        "training_scenes": 2,
+        "batch_size": 2,
+        "storage": "resident-per-stage",
+        "panel_sha256": "362a7f1c31d72f8839767c4024db77c6c410124ebcfa1c4ccc74e2c7d5904d55",
+        "sampling_steps": 30,
+        "sampling": {
+          "adapter": "particle",
+          "pairs": 2,
+          "strength": 1.75,
+          "unloaded_controls": 1,
+          "duration_ms": 4000,
+          "max_semantic_frames": 100,
+          "frame_rate_hz": 25,
+          "steps": 30,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "decoder_sha256": "daf0bf0560ea978ce7b5ec3e82f420a44429efef18bdfbe3c714d55ceffbe934",
+          "solver": "flow-match-euler",
+          "reuse_frozen_lm": true
+        }
+      },
+      "measurement": {
+        "schema": "particle-slider-paired-measurement-v1",
+        "profile_sha256": "b1c5f5d26f3a99a11cb0e773ccc1003b77fd47564699530a58767a1b16f076ad",
+        "adapter_sha256": "36e58185f3a9e6096bea1aa49eb1c16578fbac4ba5d809cb5b62d7d6a96922f2",
+        "first_update_seconds": 65.858,
+        "app_setup_seconds": 171.299,
+        "launcher_to_first_seconds": 237.157,
+        "app_usd": 0.09675313,
+        "worker_seconds": 149.378,
+        "phases": {
+          "setup": {
+            "seconds": 8.6,
+            "device_peak_mib": 17596,
+            "allocated_peak_mib": 16512,
+            "reserved_peak_mib": 17070
+          },
+          "training": {
+            "seconds": 79.687,
+            "device_peak_mib": 17596,
+            "allocated_peak_mib": 16828,
+            "reserved_peak_mib": 17070
+          },
+          "control": {
+            "seconds": 17.511,
+            "device_peak_mib": 18608,
+            "allocated_peak_mib": 17875,
+            "reserved_peak_mib": 18080
+          },
+          "attached": {
+            "seconds": 39.8,
+            "device_peak_mib": 18608,
+            "allocated_peak_mib": 17868,
+            "reserved_peak_mib": 18080
+          }
+        },
+        "backprop_seconds": 30.417,
+        "date_utc": "2026-12-14"
+      }
+    }
+  }
+}

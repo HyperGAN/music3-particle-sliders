@@ -1,0 +1,22 @@
+{
+  "teach": [
+    "delicate quiet solo acoustic piano, soft legato performance, no drums",
+    "loud heavy metal with distorted electric guitars, powerful drum kit, cymbal crashes"
+  ],
+  "held": [
+    [
+      "a small ensemble plays a slow lyrical melody in a concert hall",
+      1874
+    ],
+    [
+      "a gentle evening song, expressive melody, warm acoustic room",
+      2574
+    ]
+  ],
+  "seed": 107,
+  "training_lyrics": [
+    "[Instrumental]",
+    "[Instrumental Break]"
+  ],
+  "held_lyrics": "[Instrumental]"
+}

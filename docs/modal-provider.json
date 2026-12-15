@@ -1,0 +1,158 @@
+{
+  "schema": "sliders-provider-metrics-v1",
+  "provider": "modal",
+  "models": {
+    "minimax-music3": {
+      "repository": "HyperGAN/music3-particle-sliders",
+      "hf_base_model": "MiniMaxAI/MiniMax-Music3",
+      "modality": "audio",
+      "local_worker_only": false,
+      "status": "measured",
+      "reference": {
+        "trial": "mu-a10-04",
+        "date_utc": "2026-12-14",
+        "box": {
+          "gpu": "A10",
+          "cpu": 1,
+          "memory": 7168
+        },
+        "profile_sha256": "8d6d8cb3ffd5db04a89e7f17b1fdc31435041d340600e2cff9fc2b88d4037b08",
+        "workload": {
+          "checkpoint_sha256": "e18cd40e548ef858126dfa2ac74e8b93bd9acbfbeeff4bc7213f61d59cf7a44b",
+          "trainer": "music3-joint2",
+          "model_revision": "bd348f9c49ea3c1b39f33ace3436f8fad435f24e",
+          "product_commit": "2c93a2e29a13bc6c9d4329d3cc79aacd393d7dfb",
+          "diffusers_commit": "d5baa4fb548294f47dbca49890abd4b291204c60",
+          "runtime_sha256": "50364583fa80259e01099b1992a0ec6f7128f740b329fa916b285b1f9dfeda0e",
+          "formulation": "particle-joint2-r16-v1",
+          "seed": 107,
+          "updates": 12,
+          "precision": "bf16",
+          "size": 100,
+          "size_unit": "semantic_frames",
+          "targets": 144,
+          "rank": 16,
+          "checkpointing": true,
+          "training_scenes": 2,
+          "batch_size": 2,
+          "storage": "resident-per-stage",
+          "panel_sha256": "362a7f1c31d72f8839767c4024db77c6c410124ebcfa1c4ccc74e2c7d5904d55",
+          "sampling_steps": 30,
+          "sampling": {
+            "adapter": "particle",
+            "pairs": 2,
+            "strength": 1.75,
+            "unloaded_controls": 1,
+            "duration_ms": 4000,
+            "max_semantic_frames": 100,
+            "frame_rate_hz": 25,
+            "steps": 30,
+            "sample_rate_hz": 44100,
+            "channels": 2,
+            "decoder_sha256": "daf0bf0560ea978ce7b5ec3e82f420a44429efef18bdfbe3c714d55ceffbe934",
+            "solver": "flow-match-euler",
+            "reuse_frozen_lm": true
+          }
+        },
+        "workload_sha256": "6e0a4f3b35e48d852b98111b7acc9da55f33b4a92c17cf7a2de5a0d083037b51",
+        "telemetry": {
+          "receipt_sha256": "07ae2ce8e1d2b76b2ae799f62ff6daf982e9580f0aba0412f8256f30b331caa4",
+          "adapter_sha256": "ea728f3f449fc0c0c696afaabcab2cbabc70e8cd8b16e0aec5dcf193e6825043",
+          "method": "phase_poll",
+          "gpu_name": "NVIDIA A10",
+          "vram_capacity_mib": 22609,
+          "vram_mib": {
+            "setup": 235,
+            "teacher": 16897,
+            "backprop": 17363,
+            "training": 17363,
+            "export": 17363,
+            "reload": 18375,
+            "control": 18375,
+            "attached": 18375,
+            "sampling": 18375,
+            "replay": 18375,
+            "overall": 18375
+          },
+          "phase_seconds": {
+            "setup": 7.0205,
+            "teacher": 42.1867,
+            "fit": 36.1563,
+            "export": 0.2455,
+            "reload": 18.1482,
+            "control": 27.882,
+            "attached": 29.5021
+          },
+          "cuda_reserved_mib": 18080,
+          "cuda_allocated_mib": 17875,
+          "process_rss_mib": 21270,
+          "cgroup_observed_mib": 21209,
+          "process_cpu_seconds": 150.65
+        },
+        "startup": {
+          "dispatch_seconds": 2.7044,
+          "worker_first_seconds": 57.0798,
+          "first_update_seconds": 59.7842,
+          "launcher_to_first_seconds": 61.7035,
+          "app_setup_seconds": 1.9193
+        },
+        "timing": {
+          "backprop_seconds": 36.1563,
+          "backprop_timer": "phase",
+          "replay_seconds": 75.5323,
+          "worker_seconds": 166.175,
+          "wall_after_submit_seconds": 174.163,
+          "launcher_to_finish_seconds": 176.0823
+        },
+        "cost": {
+          "app_usd": 0.05132559,
+          "app_resources_usd": {
+            "gpu": 0.04646976,
+            "ram": 0.00262859,
+            "cpu": 0.00222724,
+            "egress": 0.0
+          },
+          "worker_hour_usd": 1.0933,
+          "worker_interval_estimate": {
+            "backprop_usd": 0.01098047,
+            "replay_usd": 0.02293874,
+            "combined_usd": 0.03391921
+          },
+          "replay_breakdown_estimate_usd": {
+            "reload": 0.00551151,
+            "control": 0.00846761,
+            "attached": 0.00895962
+          },
+          "positive_outcomes": null,
+          "app_usd_per_positive": null
+        },
+        "same_request": {
+          "completions": 2,
+          "passes": 0,
+          "first_min_seconds": 59.7842,
+          "first_max_seconds": 66.6058
+        },
+        "evidence": {
+          "trial": "mu-a10-04",
+          "scope": "measured_workload",
+          "peak_basis": "sampled_device_mib",
+          "screen": "audio_inconclusive",
+          "changed": 2,
+          "pairs": 2,
+          "neutral_checks": 1,
+          "attached_samples": 2,
+          "teacher_s": 42.1867,
+          "fit_phase_s": 36.1563,
+          "replay_s": 75.5323,
+          "active_s": 29.5021,
+          "worker_first_s": 57.0798,
+          "dispatch_s": 2.7044,
+          "backprop_worker_usd": 0.01098047,
+          "replay_worker_usd": 0.02293874,
+          "fit_replay_worker_usd": 0.03391921,
+          "receipt_sha256": "07ae2ce8e1d2b76b2ae799f62ff6daf982e9580f0aba0412f8256f30b331caa4"
+        }
+      }
+    }
+  }
+}

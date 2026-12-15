@@ -50,6 +50,8 @@ require the original product source and dependency environment.
 
 Use the [music vibe trainer](VIBE.md) to collect, fit and qualify a slider from a description of its sound.
 
+[Measured Sliders GPU jobs](MEMORY.md#measured-sliders-provider-jobs) · [Provider JSON](docs/modal-provider.json)
+
 ## Merge a Music3 rack
 
 Install the `merge` extra in the same environment as the source adapters.

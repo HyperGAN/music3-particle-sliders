@@ -3,9 +3,9 @@
   "profiles": {
     "minimax-music3": {
       "box": {
-        "gpu": "L40S",
+        "gpu": "A10",
         "cpu": 1,
-        "memory": 10240
+        "memory": 7168
       },
       "workload": {
         "checkpoint_sha256": "e18cd40e548ef858126dfa2ac74e8b93bd9acbfbeeff4bc7213f61d59cf7a44b",
@@ -46,43 +46,63 @@
       },
       "measurement": {
         "schema": "particle-slider-paired-measurement-v1",
-        "profile_sha256": "b1c5f5d26f3a99a11cb0e773ccc1003b77fd47564699530a58767a1b16f076ad",
-        "adapter_sha256": "36e58185f3a9e6096bea1aa49eb1c16578fbac4ba5d809cb5b62d7d6a96922f2",
-        "first_update_seconds": 65.858,
-        "app_setup_seconds": 171.299,
-        "launcher_to_first_seconds": 237.157,
-        "app_usd": 0.09675313,
-        "worker_seconds": 149.378,
+        "profile_sha256": "8d6d8cb3ffd5db04a89e7f17b1fdc31435041d340600e2cff9fc2b88d4037b08",
+        "adapter_sha256": "ea728f3f449fc0c0c696afaabcab2cbabc70e8cd8b16e0aec5dcf193e6825043",
+        "first_update_seconds": 59.7842,
+        "app_setup_seconds": 1.9193,
+        "launcher_to_first_seconds": 61.7035,
+        "worker_seconds": 166.175,
+        "app_usd": 0.05132559,
+        "worker_hour_usd": 1.0933,
+        "backprop_seconds": 36.1563,
+        "backprop_timer": "phase",
+        "date_utc": "2026-12-14",
         "phases": {
           "setup": {
-            "seconds": 8.6,
-            "device_peak_mib": 17596,
-            "allocated_peak_mib": 16512,
-            "reserved_peak_mib": 17070
+            "seconds": 8.3409,
+            "device_peak_mib": 17363,
+            "reserved_peak_mib": 17070,
+            "allocated_peak_mib": 16512
           },
           "training": {
-            "seconds": 79.687,
-            "device_peak_mib": 17596,
-            "allocated_peak_mib": 16828,
-            "reserved_peak_mib": 17070
+            "seconds": 78.343,
+            "device_peak_mib": 17363,
+            "reserved_peak_mib": 17070,
+            "allocated_peak_mib": 16828
           },
           "control": {
-            "seconds": 17.511,
-            "device_peak_mib": 18608,
-            "allocated_peak_mib": 17875,
-            "reserved_peak_mib": 18080
+            "seconds": 27.882,
+            "device_peak_mib": 18375,
+            "reserved_peak_mib": 18080,
+            "allocated_peak_mib": 17875
           },
           "attached": {
-            "seconds": 39.8,
-            "device_peak_mib": 18608,
-            "allocated_peak_mib": 17868,
-            "reserved_peak_mib": 18080
+            "seconds": 47.6503,
+            "device_peak_mib": 18375,
+            "reserved_peak_mib": 18080,
+            "allocated_peak_mib": 17868
           }
-        },
-        "backprop_seconds": 30.417,
-        "date_utc": "2026-12-14",
-        "backprop_timer": "phase",
-        "worker_hour_usd": 2.1173
+        }
+      },
+      "evidence": {
+        "trial": "mu-a10-04",
+        "scope": "measured_workload",
+        "peak_basis": "sampled_device_mib",
+        "screen": "audio_inconclusive",
+        "changed": 2,
+        "pairs": 2,
+        "neutral_checks": 1,
+        "attached_samples": 2,
+        "teacher_s": 42.1867,
+        "fit_phase_s": 36.1563,
+        "replay_s": 75.5323,
+        "active_s": 29.5021,
+        "worker_first_s": 57.0798,
+        "dispatch_s": 2.7044,
+        "backprop_worker_usd": 0.01098047,
+        "replay_worker_usd": 0.02293874,
+        "fit_replay_worker_usd": 0.03391921,
+        "receipt_sha256": "07ae2ce8e1d2b76b2ae799f62ff6daf982e9580f0aba0412f8256f30b331caa4"
       }
     }
   }

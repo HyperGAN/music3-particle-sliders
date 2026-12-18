@@ -8,7 +8,6 @@ from __future__ import annotations
 from contextlib import contextmanager
 import json
 from pathlib import Path
-import re
 
 import torch
 from torch import nn
@@ -29,9 +28,9 @@ _AUDIO_START = "<|audio_start|>"
 
 
 def sound_only(text: str) -> str:
-    """Preserve the native adapter export's descriptive metadata contract."""
-    if re.search(r"\b(?:in the style of|inspired by|sounds like)\b|\S\s+[—–]\s+meaning\b", text, re.I):
-        raise ValueError("Describe instruments, voice, room and timing; remove named references")
+    """Keep prompt text intact. Studio handles optional rights reminders."""
+    if not isinstance(text, str):
+        raise ValueError("Prompt text must be a string")
     return text
 
 

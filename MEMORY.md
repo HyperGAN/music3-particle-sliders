@@ -50,3 +50,28 @@ Source facts (read as text; no model execution):
 - ParticleGAN 0.11.1 release `d5dec2fe005305082acf382f0939a4bdb51c7131`, `recipes.py:bispf_optimized`, `optim/dualnorm.py`, `optim/direction_blend.py` and `optim/constraint_geometry.py`; shared core `routed_projection.py`, `reference.py:RoutedMLP`, `audio.py:AudioResponseCritic`. These optimizer formulas are shared dependencies, not a new optimizer implementation.
 
 Calculated 2026-11-14. Counts, live runtime qualification and memory requirements are separate facts.
+
+## Measured Sliders provider jobs
+
+The [provider catalog](docs/modal-provider.json) covers the following fixed
+GPU jobs measured on December 14, 2026. Each job trained a particle, saved
+it, reloaded it and sampled against matched controls. Check the exact
+`workload` and checkpoint before using these observations for planning.
+Fresh training defaults can differ from the measured formulation.
+
+| App model | Trial | GPU / cores / host MiB | Train MiB | Sample MiB | Attached MiB | Job max MiB | First s | App USD | Screen |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| `minimax-music3` | `mu-a10-04` | A10 / 1 / 7168 | 17,363 | 18,375 | 18,375 | 18,375 | 59.78 | 0.05133 | `audio_inconclusive` |
+
+* `minimax-music3` used `particle-joint2-r16-v1`, `bf16`, 12 updates and 2 matched pairs.
+
+Generation completed, but the intended audio direction remains unverified.
+
+**Train** covers teacher preparation and fit. **Sample** covers both arms and
+**Attached** isolates active generation where available. The job maximum
+includes setup, export and reload. Readings can miss spikes. **First** runs
+from submission through update one. App USD includes training and all replay
+before credits. These observations leave general memory budgets unchanged.
+
+See the [field guide](https://github.com/HyperGAN/particle-slider-runner/blob/develop/docs/provider-metrics.md)
+for startup clocks, wall time, itemized charges, evidence and measurement limits.

@@ -1,0 +1,322 @@
+[
+  {
+    "id": "piano-dev-1",
+    "split": "development",
+    "concept": "piano",
+    "caption": "Close upright piano and alto in a small rehearsal room.",
+    "reference_caption": "Close upright piano and alto in a small rehearsal room, with crisp, sharply percussive piano note attacks.",
+    "lyrics": "A blue kite hangs above the lane",
+    "render_seed": 27111,
+    "seconds": 10
+  },
+  {
+    "id": "piano-dev-2",
+    "split": "development",
+    "concept": "piano",
+    "caption": "Chamber trio with piano, bowed bass and a tenor.",
+    "reference_caption": "Chamber trio with piano, bowed bass and a tenor, with crisp, sharply percussive piano note attacks.",
+    "lyrics": "My yellow cup is nearly full",
+    "render_seed": 27111,
+    "seconds": 10
+  },
+  {
+    "id": "piano-dev-3",
+    "split": "development",
+    "concept": "piano",
+    "caption": "Shuffle ballad with piano, brushed snare and two voices.",
+    "reference_caption": "Shuffle ballad with piano, brushed snare and two voices, with crisp, sharply percussive piano note attacks.",
+    "lyrics": "We meet beside the sycamore",
+    "render_seed": 27111,
+    "seconds": 10
+  },
+  {
+    "id": "piano-dev-4",
+    "split": "development",
+    "concept": "piano",
+    "caption": "Parlor piano duet with a quiet lead singer.",
+    "reference_caption": "Parlor piano duet with a quiet lead singer, with crisp, sharply percussive piano note attacks.",
+    "lyrics": "The letters rest upon the sill",
+    "render_seed": 27111,
+    "seconds": 10
+  },
+  {
+    "id": "piano-dev-5",
+    "split": "development",
+    "concept": "piano",
+    "caption": "A live soul verse with electric piano and finger snaps.",
+    "reference_caption": "A live soul verse with electric piano and finger snaps, with crisp, sharply percussive piano note attacks.",
+    "lyrics": "Walk slowly past the corner shop",
+    "render_seed": 27111,
+    "seconds": 10
+  },
+  {
+    "id": "piano-dev-6",
+    "split": "development",
+    "concept": "piano",
+    "caption": "A sparse waltz with wooden piano and soprano.",
+    "reference_caption": "A sparse waltz with wooden piano and soprano, with crisp, sharply percussive piano note attacks.",
+    "lyrics": "She folds the map along the crease",
+    "render_seed": 27111,
+    "seconds": 10
+  },
+  {
+    "id": "piano-dev-7",
+    "split": "development",
+    "concept": "piano",
+    "caption": "Folk singer at a grand piano with a soft cello.",
+    "reference_caption": "Folk singer at a grand piano with a soft cello, with crisp, sharply percussive piano note attacks.",
+    "lyrics": "The candle flickers by the stairs",
+    "render_seed": 27111,
+    "seconds": 10
+  },
+  {
+    "id": "piano-dev-8",
+    "split": "development",
+    "concept": "piano",
+    "caption": "Gospel piano chorus in a narrow hallway.",
+    "reference_caption": "Gospel piano chorus in a narrow hallway, with crisp, sharply percussive piano note attacks.",
+    "lyrics": "I hear the quiet clock below",
+    "render_seed": 27111,
+    "seconds": 10
+  },
+  {
+    "id": "piano-hold-1",
+    "split": "held-out",
+    "concept": "piano",
+    "caption": "Street corner ballad with a piano, hand drum and low voice.",
+    "reference_caption": "Street corner ballad with a piano, hand drum and low voice, with crisp, sharply percussive piano note attacks.",
+    "lyrics": "This little bridge will lead us home",
+    "render_seed": 27111,
+    "seconds": 10
+  },
+  {
+    "id": "piano-hold-2",
+    "split": "held-out",
+    "concept": "piano",
+    "caption": "Slow piano bolero with two harmony singers.",
+    "reference_caption": "Slow piano bolero with two harmony singers, with crisp, sharply percussive piano note attacks.",
+    "lyrics": "A broken oar lies on the shore",
+    "render_seed": 27111,
+    "seconds": 10
+  },
+  {
+    "id": "piano-hold-3",
+    "split": "held-out",
+    "concept": "piano",
+    "caption": "Piano-led country verse with slide guitar.",
+    "reference_caption": "Piano-led country verse with slide guitar, with crisp, sharply percussive piano note attacks.",
+    "lyrics": "The market opens with the sun",
+    "render_seed": 27111,
+    "seconds": 10
+  },
+  {
+    "id": "piano-hold-4",
+    "split": "held-out",
+    "concept": "piano",
+    "caption": "Acoustic pop in a tiled room with piano and a mezzo.",
+    "reference_caption": "Acoustic pop in a tiled room with piano and a mezzo, with crisp, sharply percussive piano note attacks.",
+    "lyrics": "I paint the fence a deeper green",
+    "render_seed": 27111,
+    "seconds": 10
+  },
+  {
+    "id": "piano-hold-5",
+    "split": "held-out",
+    "concept": "piano",
+    "caption": "A piano fugue beneath a single sung refrain.",
+    "reference_caption": "A piano fugue beneath a single sung refrain, with crisp, sharply percussive piano note attacks.",
+    "lyrics": "A copper bell rings in the snow",
+    "render_seed": 27111,
+    "seconds": 10
+  },
+  {
+    "id": "piano-hold-6",
+    "split": "held-out",
+    "concept": "piano",
+    "caption": "An intimate cabaret song carried by piano.",
+    "reference_caption": "An intimate cabaret song carried by piano, with crisp, sharply percussive piano note attacks.",
+    "lyrics": "The curtains sway above the street",
+    "render_seed": 27111,
+    "seconds": 10
+  },
+  {
+    "id": "piano-hold-7",
+    "split": "held-out",
+    "concept": "piano",
+    "caption": "Jazz singer with piano chords and cymbal brushes.",
+    "reference_caption": "Jazz singer with piano chords and cymbal brushes, with crisp, sharply percussive piano note attacks.",
+    "lyrics": "I write your name upon the card",
+    "render_seed": 27111,
+    "seconds": 10
+  },
+  {
+    "id": "piano-hold-8",
+    "split": "held-out",
+    "concept": "piano",
+    "caption": "A reed organ, tack piano and a solo contralto.",
+    "reference_caption": "A reed organ, tack piano and a solo contralto, with crisp, sharply percussive piano note attacks.",
+    "lyrics": "Her paper bird can almost fly",
+    "render_seed": 27111,
+    "seconds": 10
+  },
+  {
+    "id": "brightness-dev-1",
+    "split": "development",
+    "concept": "brightness",
+    "caption": "An indie rock trio with bass and two singers.",
+    "reference_caption": "An indie rock trio with bass and two singers, with a distinctly bright whole-mix treble balance.",
+    "lyrics": "A tiny wheel rolls up the hill",
+    "render_seed": 27111,
+    "seconds": 10
+  },
+  {
+    "id": "brightness-dev-2",
+    "split": "development",
+    "concept": "brightness",
+    "caption": "Muted dance groove with synth, kick and sung lead.",
+    "reference_caption": "Muted dance groove with synth, kick and sung lead, with a distinctly bright whole-mix treble balance.",
+    "lyrics": "We raise the roof before the rain",
+    "render_seed": 27111,
+    "seconds": 10
+  },
+  {
+    "id": "brightness-dev-3",
+    "split": "development",
+    "concept": "brightness",
+    "caption": "A folk percussion quartet with a chanted melody.",
+    "reference_caption": "A folk percussion quartet with a chanted melody, with a distinctly bright whole-mix treble balance.",
+    "lyrics": "The bakery smells of clove today",
+    "render_seed": 27111,
+    "seconds": 10
+  },
+  {
+    "id": "brightness-dev-4",
+    "split": "development",
+    "concept": "brightness",
+    "caption": "Layered soul song with electric guitars and a singer.",
+    "reference_caption": "Layered soul song with electric guitars and a singer, with a distinctly bright whole-mix treble balance.",
+    "lyrics": "The white boat waits below the pier",
+    "render_seed": 27111,
+    "seconds": 10
+  },
+  {
+    "id": "brightness-dev-5",
+    "split": "development",
+    "concept": "brightness",
+    "caption": "Garage pop with handclaps and a clear lead voice.",
+    "reference_caption": "Garage pop with handclaps and a clear lead voice, with a distinctly bright whole-mix treble balance.",
+    "lyrics": "The garden gate swings open wide",
+    "render_seed": 27111,
+    "seconds": 10
+  },
+  {
+    "id": "brightness-dev-6",
+    "split": "development",
+    "concept": "brightness",
+    "caption": "An intimate string band singing in unison.",
+    "reference_caption": "An intimate string band singing in unison, with a distinctly bright whole-mix treble balance.",
+    "lyrics": "New shoes are tapping on the stone",
+    "render_seed": 27111,
+    "seconds": 10
+  },
+  {
+    "id": "brightness-dev-7",
+    "split": "development",
+    "concept": "brightness",
+    "caption": "Small brass band and soloist in a dry room.",
+    "reference_caption": "Small brass band and soloist in a dry room, with a distinctly bright whole-mix treble balance.",
+    "lyrics": "One train departs at break of day",
+    "render_seed": 27111,
+    "seconds": 10
+  },
+  {
+    "id": "brightness-dev-8",
+    "split": "development",
+    "concept": "brightness",
+    "caption": "A disco rhythm section with sung harmonies.",
+    "reference_caption": "A disco rhythm section with sung harmonies, with a distinctly bright whole-mix treble balance.",
+    "lyrics": "The river wears a ring of light",
+    "render_seed": 27111,
+    "seconds": 10
+  },
+  {
+    "id": "brightness-hold-1",
+    "split": "held-out",
+    "concept": "brightness",
+    "caption": "A sung ska verse with horns and a clipped guitar.",
+    "reference_caption": "A sung ska verse with horns and a clipped guitar, with a distinctly bright whole-mix treble balance.",
+    "lyrics": "A silver needle finds the seam",
+    "render_seed": 27111,
+    "seconds": 10
+  },
+  {
+    "id": "brightness-hold-2",
+    "split": "held-out",
+    "concept": "brightness",
+    "caption": "A samba song with shaker and lead vocal.",
+    "reference_caption": "A samba song with shaker and lead vocal, with a distinctly bright whole-mix treble balance.",
+    "lyrics": "We hang a lantern in the oak",
+    "render_seed": 27111,
+    "seconds": 10
+  },
+  {
+    "id": "brightness-hold-3",
+    "split": "held-out",
+    "concept": "brightness",
+    "caption": "A slow rock refrain with floor tom and electric bass.",
+    "reference_caption": "A slow rock refrain with floor tom and electric bass, with a distinctly bright whole-mix treble balance.",
+    "lyrics": "He carries water to the shed",
+    "render_seed": 27111,
+    "seconds": 10
+  },
+  {
+    "id": "brightness-hold-4",
+    "split": "held-out",
+    "concept": "brightness",
+    "caption": "A sung electronic ballad with an analogue bass line.",
+    "reference_caption": "A sung electronic ballad with an analogue bass line, with a distinctly bright whole-mix treble balance.",
+    "lyrics": "A red scarf catches in the wind",
+    "render_seed": 27111,
+    "seconds": 10
+  },
+  {
+    "id": "brightness-hold-5",
+    "split": "held-out",
+    "concept": "brightness",
+    "caption": "A choral folk track with fiddle and footstomps.",
+    "reference_caption": "A choral folk track with fiddle and footstomps, with a distinctly bright whole-mix treble balance.",
+    "lyrics": "Three robins settle on a wire",
+    "render_seed": 27111,
+    "seconds": 10
+  },
+  {
+    "id": "brightness-hold-6",
+    "split": "held-out",
+    "concept": "brightness",
+    "caption": "An acoustic funk verse with guitar and hand percussion.",
+    "reference_caption": "An acoustic funk verse with guitar and hand percussion, with a distinctly bright whole-mix treble balance.",
+    "lyrics": "The sea sends shells across the sand",
+    "render_seed": 27111,
+    "seconds": 10
+  },
+  {
+    "id": "brightness-hold-7",
+    "split": "held-out",
+    "concept": "brightness",
+    "caption": "A slow waltz for voice and a string ensemble.",
+    "reference_caption": "A slow waltz for voice and a string ensemble, with a distinctly bright whole-mix treble balance.",
+    "lyrics": "This dusty book remembers spring",
+    "render_seed": 27111,
+    "seconds": 10
+  },
+  {
+    "id": "brightness-hold-8",
+    "split": "held-out",
+    "concept": "brightness",
+    "caption": "A highlife chorus with guitars and two singers.",
+    "reference_caption": "A highlife chorus with guitars and two singers, with a distinctly bright whole-mix treble balance.",
+    "lyrics": "The dark sky clears above the hay",
+    "render_seed": 27111,
+    "seconds": 10
+  }
+]

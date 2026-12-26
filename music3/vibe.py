@@ -1,6 +1,7 @@
 """Bind the shared music vibe workflow to the Music3 prefill and waveform lanes."""
 
 import json
+from functools import partial
 from pathlib import Path
 
 from . import native_assets as assets
@@ -18,7 +19,7 @@ def teacher_rows(selected):
 
 def host(options, *, check=False):
     from particle_sliders_vibe import digest, file_digest
-    from particle_sliders_vibe.music_native import NativeMusicHost, check_native_sampler
+    from particle_sliders_vibe.music_native import NativeMusicHost, check_native_sampler, write_candidate
     from .sample import MODEL, _configure_raw_worker
 
     from particle_sliders.paired_profiles import ARCHIVED, FRESH
@@ -32,11 +33,15 @@ def host(options, *, check=False):
     if set(options) - {"model_dir", "device", "manifest", "manifest_sha256"} - rates - {"formulation"}:
         raise ValueError("Unknown Music3 vibe runtime option")
     root = Path(options["model_dir"]).resolve(strict=True)
-    manifest = Path(options.get("manifest", root / "qualification-manifest.json")).resolve(strict=True)
-    lock = json.loads(assets.LOCK.read_text())
-    manifest_sha = options.get("manifest_sha256", lock["staged_manifest_sha256"])
-    sample = dict(model_dir=str(root), manifest=str(manifest), manifest_sha256=manifest_sha,
-                  device=options.get("device", "cuda:0"))
+    sample = dict(model_dir=str(root), device=options.get("device", "cuda:0"))
+    # The historical response backend used a separate staged manifest.
+    # Joint2 verifies the native files against its packaged byte lock.
+    if not profile or "manifest" in options or "manifest_sha256" in options:
+        manifest = Path(options.get("manifest", root / "qualification-manifest.json")).resolve(strict=True)
+        lock = json.loads(assets.LOCK.read_text())
+        sample.update(manifest=str(manifest), manifest_sha256=options.get("manifest_sha256", lock["staged_manifest_sha256"]))
+        if profile and file_digest(manifest) != sample["manifest_sha256"]:
+            raise ValueError("Music3 qualification manifest digest differs")
     fit = dict(sample, base_precision="bfloat16", native_numerical_profile=assets.PROFILE,
                pg_source_profile=assets.PG_PROFILE, penalty_input_domain="continuous",
                checkpointing=True, **{key: options[key] for key in rates if key in options})
@@ -68,5 +73,20 @@ def host(options, *, check=False):
                     asset_lock_sha256=file_digest(assets.LOCK), acoustic_sha256=digest(acoustic),
                     sampler_sha256=file_digest(Path(__file__).with_name("sample.py")),
                     response="native_audio_start_prefill")
+    native = {}
+    if profile == FRESH:
+        from .joint2 import BACKEND
+        native = dict(open_fit=BACKEND.open, export=partial(write_candidate, model=MODEL))
     return NativeMusicHost(MODEL, backends[profile] if profile else "music3", "music3.sample", sample, fit, identity,
-                           configure, teacher_rows)
+                           configure, teacher_rows, **native)
+
+
+
+def main():
+    from particle_sliders_vibe.music_cli import product_main
+    from .merge import MODEL
+    return product_main(MODEL)
+
+
+if __name__ == "__main__":
+    main()

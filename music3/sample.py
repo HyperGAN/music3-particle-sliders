@@ -13,7 +13,7 @@ import zipfile
 
 import torch
 
-from .merge import MODEL, _install_raw_network, attach, is_cycle28, open_paired, released_network
+from .merge import MODEL, _install_raw_network, attach, calibrated, is_cycle28, open_paired, released_network
 
 
 def _load_components(pipe, root, *, language_model=None):
@@ -117,7 +117,7 @@ def _semantic(root, device, artifact, options, scene, alpha, seconds):
                 from .joint2 import verify_assets
                 verify_assets(root)
                 from particle_sliders.joint2_audio import studio_rack
-                scale = stack.enter_context(studio_rack(leaves, lambda path: open_paired(path, host)))
+                scale = stack.enter_context(studio_rack(calibrated(leaves), lambda path: open_paired(path, host)))
                 stack.enter_context(scale(alpha))
             elif is_union(artifact):
                 network = stack.enter_context(attach(host, artifact, model_identity=identity))
@@ -137,6 +137,10 @@ def _encoder():
 def check(request):
     """Probe every staged component and the MP3 encoder without opening the model on GPU."""
     from diffusers import MiniMaxMusic3ModularPipeline
+    from diffusers.modular_pipelines.minimax_music3.decoders import MiniMaxMusic3VocoderDecodeStep
+    from diffusers.modular_pipelines.minimax_music3.modular_blocks_minimax_music3 import (
+        MiniMaxMusic3CoreDenoiseStep, MiniMaxMusic3SemanticGenerationStep,
+    )
     from safetensors import safe_open
     if request["model"] != MODEL or MiniMaxMusic3ModularPipeline is None:
         raise ValueError("Expected a MiniMax Music3 runtime")
@@ -164,6 +168,12 @@ def check(request):
             with safe_open(path, framework="pt", device="cpu") as handle:
                 if not handle.keys():
                     raise ValueError("Empty local Music3 weights: " + name)
+    # Earlier Diffusers builds expose the pipeline name but lack the generation
+    # and denoising stages. Check the same local block graph used by render().
+    for block in (MiniMaxMusic3SemanticGenerationStep, MiniMaxMusic3CoreDenoiseStep,
+                  MiniMaxMusic3VocoderDecodeStep):
+        MiniMaxMusic3ModularPipeline(blocks=block(), pretrained_model_name_or_path=str(root),
+                                    local_files_only=True)
     encoders = subprocess.check_output([_encoder(), "-hide_banner", "-encoders"], text=True)
     return {"ready": "libmp3lame" in encoders}
 

@@ -14,6 +14,7 @@ from particle_sliders.lifecycle import SessionConfig
 from particle_sliders.response import open_response
 from particle_sliders.native_lora import LoRANetwork
 from particle_sliders.engine import _hash
+from particle_sliders.export_v2 import export_weights, verify_receipt, write_receipt
 
 
 def config(**options):
@@ -85,6 +86,32 @@ def test_distilled_factors_load_as_ordinary_native_lora_and_preserve_teacher():
         assert torch.isfinite(on).all() and not torch.equal(on, off)
         provenance['model_identity']['width'] = -1
         assert adapter.model_identity['width'] == 32
+
+
+def test_distill_export_binds_the_live_calibrated_teacher_and_rejects_stale_weights(tmp_path):
+    teacher = tmp_path / 'teacher.pt'
+    contexts = [[11, 13, 17], [29, 31, 37]]
+    with open_response(config(checkpointing=True)) as run:
+        run.train()
+        before = _hash(run.checkpoint(tmp_path / 'training.pt'))
+        adapter = run.game.backend
+        with export_weights(run.game, observation=run.binding.observation) as proof:
+            run.export_inference(teacher, selection='raw')
+            write_receipt(teacher, proof)
+            factors, provenance = distill_lora(adapter, contexts, teacher=teacher)
+            assert provenance['export_v2'] == verify_receipt(teacher)
+            assert provenance['teacher_sha256'] == provenance['export_v2']['sha256']
+            assert provenance['teacher_adapter_sha256'] == _hash(adapter.slider.state_dict())
+            for layer in adapter.slider.network.unet_loras:
+                assert torch.equal(factors[layer.lora_name + '.lora_up.weight'], layer.lora_up.weight)
+            with torch.no_grad():
+                layer.lora_up.weight.add_(0.01)
+            with pytest.raises(ValueError, match="delivered teacher"):
+                distill_lora(adapter, contexts, teacher=teacher)
+        assert _hash(run.checkpoint()) == before
+        teacher.write_bytes(teacher.read_bytes() + b'altered')
+        with pytest.raises(ValueError, match='receipt'):
+            distill_lora(adapter, contexts, teacher=teacher)
 
 
 def test_distillation_failure_removes_its_hooks_and_restores_observation(monkeypatch):

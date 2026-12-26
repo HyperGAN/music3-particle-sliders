@@ -8,17 +8,31 @@ routed bottleneck and retains each teacher up matrix and alpha. It introduces
 no training objective, optimizer or GAN update in this product.
 
 ```python
+from pathlib import Path
 from music3.distill import distill_lora
+from particle_sliders.export_v2 import export_weights, write_receipt
 from particle_sliders.lifecycle import SessionConfig
 from particle_sliders.response import open_response
 
 config = SessionConfig("music3", "my-new-cpu-fixture", dummy=True,
                        width=32, steps=2, batch=2, seed=7)
+teacher = Path("teacher.pt")
 with open_response(config) as run:
     run.train()
-    factors, provenance = distill_lora(
-        run.game.backend, [[11, 13, 17], [29, 31, 37]], max_rows=128)
+    run.checkpoint("training.pt")
+    with export_weights(run.game, observation=run.binding.observation) as proof:
+        run.export_inference(teacher, selection="raw")
+        write_receipt(teacher, proof)
+        factors, provenance = distill_lora(
+            run.game.backend, [[11, 13, 17], [29, 31, 37]], teacher=teacher, max_rows=128)
 ```
+
+Save the FULL checkpoint before entering the export context. The example
+checks the SHA-256 receipt and compares every delivered tensor with the live
+teacher before collecting activations. The student provenance records the
+delivered file hash in `teacher_sha256`. Leaving the context restores the
+original training weights. Older in-memory callers that omit `teacher`
+receive the original adapter digest without an Export v2 claim.
 
 This example trains only a tiny random CPU software fixture. The helper accepts
 1..128 contexts, each at most 256 tokens and within the model's native budget,

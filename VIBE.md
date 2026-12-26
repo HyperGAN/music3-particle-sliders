@@ -42,6 +42,13 @@ the native hidden response at the audio-start token for that exact caption
 and lyric pair. The prefill is deterministic. The sampled seed remains in the
 teacher receipt, and playback uses the original semantic and acoustic stages.
 
+For fresh fits, Export v2 tests a correction to the final up projections
+using those frozen training responses. The full checkpoint and earlier
+snapshots stay unchanged. Keep `slider.safetensors.export-v2.json` beside
+the delivered slider. It binds the file digest to the accepted correction
+or the decision to keep the original weights (`identity`). Use that slider
+at the selected strength as the teacher for distillation.
+
 The trainer compares strengths 0.25, 0.5, 0.75 and 1 against Off on the same
 development songs at the final checkpoint. The largest mean gain among intact
 settings wins. Ties go to the lower strength. Playback at 1× applies that choice.

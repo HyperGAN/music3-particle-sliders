@@ -132,6 +132,7 @@ def test_music_vibe_exports_checkpoint_and_applies_each_source_dose(tmp_path):
     pytest.importorskip("particle_sliders_vibe")
     from functools import partial
     from particle_sliders import calibration
+    from particle_sliders.export_v2 import EXPORT_V2, verify_receipt
     from particle_sliders_vibe import write_json
     from particle_sliders_vibe.music_native import train_raw, write_candidate
     from music3.merge import calibrated
@@ -146,8 +147,14 @@ def test_music_vibe_exports_checkpoint_and_applies_each_source_dose(tmp_path):
                             rows, 2, 17, lambda *_: None, open_fit=host.BACKEND.open,
                             export=partial(write_candidate, model=host.MODEL))
     assert [row["step"] for row in checkpoints] == [1, 2]
-    raw = tmp_path / checkpoints[0]["path"]
-    assert joint2_audio.read_record(raw)["completed_steps"] == 1
+    partial = tmp_path / checkpoints[0]["path"]
+    assert joint2_audio.read_record(partial)["completed_steps"] == 1
+    assert not partial.with_suffix(".safetensors.export-v2.json").exists()
+    raw = tmp_path / checkpoints[-1]["path"]
+    proof = verify_receipt(raw)
+    assert proof == json.loads(raw.with_name("receipt.json").read_text())["export_v2"]
+    assert proof["sha256"] == checkpoints[-1]["sha256"] and proof["policy"] == EXPORT_V2
+    assert proof["report"]["num_sites"] == 4 and proof["report"]["num_groups"] == 2
     for fields in (
         calibration.calibrate(.5, method="music-development-search"),
         calibration.calibrate(.5, method="music-development-only", gain=.3, intact=True,

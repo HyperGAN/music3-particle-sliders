@@ -9,14 +9,37 @@ import math
 from copy import deepcopy
 
 
-def distill_lora(adapter, calibration_ids, *, max_rows=128, ridge_fraction=.01):
+def _teacher_receipt(adapter, path):
+    """Require the exact calibrated teacher before capturing even the first activation."""
+    from particle_sliders.engine import _hash
+    from particle_sliders.export_v2 import verify_receipt
+    from particle_sliders.inference import InferenceSpec, read_inference
+    from .lifecycle import INFERENCE, validate_inference
+
+    proof = verify_receipt(path)
+    packet = read_inference(path)
+    spec = InferenceSpec(packet["specification"])
+    if spec.configuration.get("dummy") is not True or packet["origin"]["completed_steps"] < 1:
+        raise ValueError("Expected a trained Music3 CPU fixture teacher")
+    validate_inference({}, spec)
+    expected = INFERENCE.specification(adapter, model_identity=adapter.model_identity,
+        protocol="music3-native-final-ar-hidden-v2-engine", configuration=spec.configuration)
+    if (packet["specification"] != expected.as_dict()
+            or _hash(packet["network"]) != _hash(adapter.network.state_dict())):
+        raise ValueError("Music3 live adapter differs from the delivered teacher")
+    return proof
+
+
+def distill_lora(adapter, calibration_ids, *, teacher=None, max_rows=128, ridge_fraction=.01):
     """Fit separate q/k/v/o native LoRANetwork factors on explicit token contexts.
 
     Only the currently admitted tiny CPU cohort is supported. Each target uses
     at most ``max_rows`` token activations, in caller order. The shared fitter
     approximates the routed bottleneck and retains its up matrix. The returned
     native keys can be loaded by shared ``LoRANetwork``; they are not PEFT or
-    ComfyUI keys. No teacher weights, forwards, modes, gradients or RNG change.
+    ComfyUI keys. Pass the exported native packet as ``teacher`` while its
+    calibrated weights are live. Unmarked legacy adapters retain the original
+    in-memory API. No teacher weights, forwards, modes, gradients or RNG change.
     """
     from .response_source import CORE_COMMIT, verify_response_core
     verify_response_core()
@@ -44,6 +67,7 @@ def distill_lora(adapter, calibration_ids, *, max_rows=128, ridge_fraction=.01):
         if len(ids) > min(256, adapter.model.config.max_position_embeddings) or max(ids) >= adapter.model.config.vocab_size:
             raise ValueError("complete calibration context exceeds native token budget; no truncation")
     network = adapter.slider
+    proof = _teacher_receipt(adapter, teacher) if teacher is not None else None
     teacher_sha256 = _hash(network.state_dict())
     captures = {lora.lora_name: [[], [], 0] for lora in network.network.unet_loras}
     handles = []
@@ -100,4 +124,6 @@ def distill_lora(adapter, calibration_ids, *, max_rows=128, ridge_fraction=.01):
         trained_teacher_strength=1., strengths=[0., 1.], targets=residuals,
         key_format="native LoRANetwork lora_te; separate q/k/v/o; not PEFT/ComfyUI",
         shared_fitter="particle_sliders.distillation.fit_routed_down")
+    if proof is not None:
+        provenance.update(teacher_sha256=proof["sha256"], export_v2=proof)
     return state, provenance

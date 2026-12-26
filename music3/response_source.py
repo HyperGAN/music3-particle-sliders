@@ -1,4 +1,4 @@
-"""Verify the current PG0.20.0 response cohort; historical locks stay separate."""
+"""Verify the current PG0.20.1 response cohort; historical locks stay separate."""
 import hashlib
 from importlib import metadata
 from importlib import util
@@ -6,11 +6,11 @@ import json
 from pathlib import Path
 import sys
 
-CORE_COMMIT = "2ce2b835e326b48d1316dfcc4a9b628a7d84e82c"
-CORE_VERSION = "0.20.0"
-PG_VERSION = "0.20.0"
+CORE_COMMIT = "34a7273c172cf4d6c3863c7e17137f876519c755"
+CORE_VERSION = "0.20.1"
+PG_VERSION = "0.20.1"
 LOCK = Path(__file__).with_name("response-core.lock.json")
-LOCK_SHA256 = "217b62b06d2e8250c70cc9760704c452f8498069db36c63dd8bea1c4799722bd"
+LOCK_SHA256 = "a753a5b7cba7391d2af6fcd9878ca6d8bf68cda2a14959b42ce0bb575a14e046"
 
 
 def verify_response_core():
@@ -21,14 +21,14 @@ def verify_response_core():
     """
     contents = LOCK.read_bytes()
     if hashlib.sha256(contents).hexdigest() != LOCK_SHA256:
-        raise RuntimeError("Music3 PG0.20.0 requires its exact canonical source lock bytes")
+        raise RuntimeError("Music3 PG0.20.1 requires its exact canonical source lock bytes")
     lock = json.loads(contents)
     if (lock["core"]["commit"] != CORE_COMMIT or lock["core"]["version"] != CORE_VERSION
             or lock["particlegan"]["version"] != PG_VERSION):
-        raise RuntimeError("Music3 response proposal requires its canonical core0.20.0/PG0.20.0 lock")
+        raise RuntimeError("Music3 response proposal requires its canonical core0.20.1/PG0.20.1 lock")
     dist = metadata.distribution("particle-sliders-core")
     if dist.version != CORE_VERSION or metadata.version("particlegan") != PG_VERSION:
-        raise RuntimeError("use the exact reviewed core0.20.0/PG0.20.0 response environment; old CLI has its own lock")
+        raise RuntimeError("use the exact reviewed core0.20.1/PG0.20.1 response environment; old CLI has its own lock")
     registered = {str(path) for path in dist.files or ()}
     expected = lock["source_sha256"]
     root = Path(dist.locate_file("")).resolve()

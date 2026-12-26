@@ -10,8 +10,8 @@ description = "Music3 optional native AR qualification profile for Torch 2.13.0 
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-  "particlegan==0.20.0",
-  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@2ce2b835e326b48d1316dfcc4a9b628a7d84e82c#subdirectory=packages/particle-sliders-core",
+  "particlegan==0.20.1",
+  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@34a7273c172cf4d6c3863c7e17137f876519c755#subdirectory=packages/particle-sliders-core",
   "PyYAML>=6",
   "torch @ https://download-r2.pytorch.org/whl/cu126/torch-2.13.0%2Bcu126-cp312-cp312-manylinux_2_28_x86_64.whl#sha256=8695f3c6b7966d44560275b90c5c28e5091ba33ddbb1ab33b2173782ca1e9145",
   "transformers==5.15.0",
@@ -23,7 +23,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-vibe = ["particle-sliders-vibe @ git+https://github.com/HyperGAN/particle-sliders.git@a1719f31d3369630c208894077262f1f17abd64c#subdirectory=packages/particle-sliders-vibe", "psutil>=5.9"]
+vibe = ["particle-sliders-vibe @ git+https://github.com/HyperGAN/particle-sliders.git@211ca870665d4180869e913260c126f6c930fd33#subdirectory=packages/particle-sliders-vibe", "psutil>=5.9"]
 merge = ["particle-slider-merging @ git+https://github.com/HyperGAN/particle-sliders.git@b870ea329fb1ad7a302c6420c2d3b8347adaf0a3#subdirectory=packages/particle-slider-merging"]
 response-fixture = ["transformers==5.15.0"]
 test = ["pytest>=8", "particle-slider-merging @ git+https://github.com/HyperGAN/particle-sliders.git@b870ea329fb1ad7a302c6420c2d3b8347adaf0a3#subdirectory=packages/particle-slider-merging"]

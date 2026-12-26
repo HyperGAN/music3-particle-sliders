@@ -17,7 +17,7 @@ def test_two_updates_and_native_replay(tmp_path):
     weights = tmp_path / "slider.safetensors"
     with host.BACKEND.open(config) as run:
         game = run.game
-        assert game.signature["pg_version"] == "0.20.0"
+        assert game.signature["pg_version"] == "0.20.1"
         assert game.recipe.effective_critic_formulation == "unified_v22"
         assert game.prior.z is game.backend.slider.particles
         assert tuple(game.prior.z.shape) == (256, 4)
